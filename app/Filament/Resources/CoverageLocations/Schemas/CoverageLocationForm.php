@@ -29,7 +29,7 @@ class CoverageLocationForm
                         TextInput::make('zone')
                             ->label('Zona Wilayah Pusat')
                             ->required()
-                            ->maxLength(100)
+                            ->maxLength(50)
                             ->placeholder('tangerang atau purwokerto')
                             ->datalist(function (): array {
                                 $existing = CoverageLocation::query()
