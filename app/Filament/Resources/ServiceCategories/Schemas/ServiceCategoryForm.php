@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\ServiceCategories\Schemas;
 
-use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -16,7 +16,8 @@ class ServiceCategoryForm
     {
         return $schema
             ->components([
-                Section::make('Informasi Kategori')
+                Section::make('Informasi Kategori Layanan')
+                    ->description('Kategori tampil sebagai tombol filter di halaman Layanan & Harga serta pada breadcrumb halaman detail layanan.')
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
@@ -24,6 +25,7 @@ class ServiceCategoryForm
                             ->label('Nama Kategori')
                             ->required()
                             ->maxLength(255)
+                            ->placeholder('Tenda')
                             ->live(onBlur: true)
                             ->afterStateUpdated(function (string $operation, ?string $state, Set $set): void {
                                 if ($operation !== 'create') {
@@ -32,29 +34,25 @@ class ServiceCategoryForm
 
                                 $set('slug', Str::slug($state ?? ''));
                             })
-                            ->helperText('Nama kategori layanan yang tampil di menu dan halaman daftar layanan.'),
+                            ->helperText('Nama kategori yang tampil di barisan tombol filter katalog layanan.'),
                         TextInput::make('slug')
-                            ->label('Slug URL')
+                            ->label('Slug Kategori')
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true)
-                            ->helperText('Mengubah slug akan mengubah alamat URL kategori dan memerlukan pengalihan (redirect).'),
-                        TextInput::make('short_description')
+                            ->placeholder('tenda')
+                            ->helperText('Kode unik huruf kecil tanpa spasi untuk filter kategori.'),
+                        Textarea::make('short_description')
                             ->label('Deskripsi Singkat')
+                            ->rows(2)
                             ->maxLength(255)
-                            ->helperText('Ringkasan singkat satu baris untuk kartu kategori.'),
-                        TextInput::make('icon')
-                            ->label('Nama Ikon')
-                            ->maxLength(255)
-                            ->helperText('Opsional, nama ikon Heroicon untuk tampilan kategori.'),
-                        RichEditor::make('description')
-                            ->label('Deskripsi Lengkap')
+                            ->placeholder('Tenda roder bentang lebar, sarnafil kerucut, dan tenda dekorasi.')
                             ->columnSpanFull()
-                            ->helperText('Penjelasan lengkap kategori layanan untuk halaman kategori.'),
+                            ->helperText('Ringkasan singkat cakupan peralatan di dalam kategori ini.'),
                         Toggle::make('is_active')
-                            ->label('Aktif')
+                            ->label('Aktif di Website')
                             ->default(true)
-                            ->helperText('Nonaktifkan jika kategori belum ingin ditampilkan di website.'),
+                            ->helperText('Nonaktifkan untuk menyembunyikan tombol filter kategori ini di halaman katalog.'),
                     ]),
             ]);
     }

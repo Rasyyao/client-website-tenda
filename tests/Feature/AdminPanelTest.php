@@ -117,6 +117,58 @@ class AdminPanelTest extends TestCase
         Livewire::test(EditPage::class, ['record' => $page->getRouteKey()])->assertOk();
     }
 
+    /**
+     * Every seeded key must have a form field; otherwise saving would silently drop website content.
+     */
+    #[TestWith(['home'])]
+    #[TestWith(['services'])]
+    #[TestWith(['about'])]
+    #[TestWith(['service-detail'])]
+    #[TestWith(['global'])]
+    public function test_saving_a_page_without_changes_keeps_all_content(string $slug): void
+    {
+        $page = Page::query()->where('slug', $slug)->firstOrFail();
+        $original = $page->content;
+
+        Livewire::test(EditPage::class, ['record' => $page->getRouteKey()])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertEquals($original, $page->fresh()->content);
+    }
+
+    public function test_saving_a_service_without_changes_keeps_all_fields(): void
+    {
+        $service = Service::query()->with('priceItems')->firstOrFail();
+        $original = $service->toArray();
+
+        Livewire::test(EditService::class, ['record' => $service->getRouteKey()])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $fresh = $service->fresh(['priceItems'])->toArray();
+        unset($original['updated_at'], $fresh['updated_at']);
+        foreach ([&$original, &$fresh] as &$snapshot) {
+            $snapshot['price_items'] = array_map(
+                fn (array $item): array => array_diff_key($item, ['updated_at' => true, 'created_at' => true, 'id' => true, 'sort_order' => true]),
+                $snapshot['price_items'],
+            );
+        }
+
+        $this->assertEquals($original, $fresh);
+    }
+
+    public function test_saving_site_settings_without_changes_keeps_all_values(): void
+    {
+        $original = Setting::query()->pluck('value', 'key')->all();
+
+        Livewire::test(ManageSiteSettings::class)
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertEquals($original, Setting::query()->pluck('value', 'key')->all());
+    }
+
     public function test_editing_home_content_updates_the_website(): void
     {
         $page = Page::query()->where('slug', 'home')->firstOrFail();

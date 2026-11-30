@@ -2,8 +2,9 @@
 
 namespace App\Filament\Widgets;
 
-use App\Models\Page;
+use App\Models\PageView;
 use App\Models\PriceItem;
+use App\Models\Project;
 use App\Models\Service;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
@@ -18,16 +19,24 @@ class QuickStats extends StatsOverviewWidget
      */
     protected function getStats(): array
     {
+        $todayViews = PageView::query()
+            ->where('created_at', '>=', now()->startOfDay())
+            ->count();
+
         return [
-            Stat::make('Layanan Aktif', Service::active()->count())
+            Stat::make('Layanan Aktif', Service::query()->active()->count())
                 ->description('Jumlah layanan yang tampil di website')
                 ->icon(Heroicon::OutlinedWrenchScrewdriver),
             Stat::make('Item Harga', PriceItem::query()->count())
-                ->description('Total varian tarif & paket sewa')
+                ->description('Total varian ukuran & paket sewa')
                 ->icon(Heroicon::OutlinedBanknotes),
-            Stat::make('Halaman Terbit', Page::published()->count())
-                ->description('Halaman publik yang sudah tayang')
-                ->icon(Heroicon::OutlinedDocumentText),
+            Stat::make('Dokumentasi Proyek', Project::query()->active()->count())
+                ->description('Proyek aktif di galeri Beranda')
+                ->icon(Heroicon::OutlinedPhoto),
+            Stat::make('Kunjungan Hari Ini', number_format($todayViews, 0, ',', '.'))
+                ->description('Total halaman dibuka sejak pukul 00.00')
+                ->icon(Heroicon::OutlinedEye)
+                ->color('primary'),
         ];
     }
 }

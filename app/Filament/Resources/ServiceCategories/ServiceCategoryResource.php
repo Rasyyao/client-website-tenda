@@ -23,7 +23,7 @@ class ServiceCategoryResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Layanan & Harga';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $modelLabel = 'Kategori Layanan';
 
@@ -43,13 +43,17 @@ class ServiceCategoryResource extends Resource
         return ServiceCategoriesTable::configure($table);
     }
 
+    /**
+     * @return array<int, class-string>
+     */
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function getPages(): array
     {
         return [

@@ -5,8 +5,8 @@ namespace App\Filament\Resources\ServiceCategories\Tables;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
@@ -16,6 +16,7 @@ class ServiceCategoriesTable
     {
         return $table
             ->reorderable('sort_order')
+            ->defaultPaginationPageOption(25)
             ->defaultSort('sort_order')
             ->columns([
                 TextColumn::make('name')
@@ -24,20 +25,15 @@ class ServiceCategoriesTable
                     ->sortable(),
                 TextColumn::make('slug')
                     ->label('Slug')
+                    ->badge()
+                    ->color('gray')
                     ->searchable(),
                 TextColumn::make('services_count')
                     ->label('Layanan')
                     ->counts('services')
                     ->sortable(),
-                IconColumn::make('is_active')
-                    ->label('Aktif')
-                    ->boolean()
-                    ->sortable(),
-                TextColumn::make('updated_at')
-                    ->label('Diperbarui')
-                    ->dateTime('d M Y H:i')
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                ToggleColumn::make('is_active')
+                    ->label('Aktif'),
             ])
             ->filters([
                 TernaryFilter::make('is_active')
