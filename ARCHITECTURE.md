@@ -419,3 +419,73 @@ php artisan sitemap:generate
 - Multi-language (EN)
 - Customer accounts / automatic quotation generator
 - Per-area landing pages at scale (only with unique content)
+
+---
+
+## 13. Implemented v1: fixed-layout CMS (supersedes the §4.1 block builder)
+
+The public design is bespoke and must stay pixel-identical, so pages are **not** built from blocks.
+Instead every page keeps its Blade layout, and **every piece of text, image, link and list inside it
+comes from the database**. Nothing the client might want to change is hard-coded in Blade.
+`config/site.php` is removed; its data lives in seeders that produce today's exact content.
+
+### 13.1 Storage
+
+| Store | Table / model | Holds |
+|---|---|---|
+| Settings | `settings` (`key` unique = group name, `value` json object) · `App\Models\Setting` | Global groups: `site` (name, legal_name, tagline, meta_description), `contact` (phone, whatsapp, email, address, hours, whatsapp_message_consult, whatsapp_message_quote), `social` (links: [{label, url}]) |
+| Page content | `pages` (`slug` unique, `title`, `content` json, `meta_title`, `meta_description`) · `App\Models\Page` | One row per fixed page: `home`, `services`, `about`, `service-detail` (labels shared by every service detail page), `global` (navigation, footer, global CTA section). `content` is a nested object keyed by section (e.g. `content.hero.title`). |
+| Collections | `projects` · `App\Models\Project` | Dokumentasi proyek: title, meta, year, image, image_alt, is_active, sort_order |
+| | `service_categories` · `ServiceCategory` | slug (e.g. `tenda`), name, short_description, is_active, sort_order |
+| | `services` · `Service` | slug, name, short_name (tab/footer label), kicker, badge, image, image_alt, gallery (json list of paths), starting_price (int rupiah), unit, show_price, summary, teaser, description, tags (json list), stats (json list), specifications (json [{label,value}]), price_columns (json list of 3), price_filters (json [{key,label}]), addons (json [{name,note,price,unit}]), is_featured, is_active, sort_order, meta_title, meta_description |
+| | `price_items` · `PriceItem` | service_id, label, area, capacity, group, price (daily, nullable = "hubungi kami"), package_price (nullable), unit, price_note, is_popular, is_negotiable, sort_order |
+| | `coverage_locations` · `CoverageLocation` | name, zone (hub key, e.g. `tangerang`), is_hub, pin_x, pin_y (1280×560 map design space), label_position (above/below/left/right), is_active, sort_order |
+| Analytics | `page_views` · `PageView` | path, route_name, referrer_host, device (desktop/mobile/tablet), visitor_hash, created_at. **No raw IP stored.** `visitor_hash` = sha256(ip · user-agent · date · app key), so it rotates daily. Prunable after 365 days. |
+| | `click_events` · `ClickEvent` | type (`App\Enums\ClickType`: Whatsapp, Phone, Email, Cta, Service, Social), label, target, path, visitor_hash, created_at. Prunable after 365 days. |
+
+Testimonials, FAQs and the page-block builder are removed. They are not shown on the site, and an
+admin screen that changes nothing visible confuses the client.
+
+### 13.2 Reading content in Blade — `App\Services\SiteContent`
+
+Singleton, shared to every view as `$site` by a view composer. Settings and pages are cached
+forever and flushed when a `Setting` or `Page` is saved.
+
+- `$site->setting('contact.phone', $default = null)` — dot path into the settings groups.
+- `$site->page('home')` → content array; `$site->content('home', 'hero.title', $default = null)`.
+- `$site->image(?string $path)` → `Storage::disk('public')->url($path)`, or `null` when empty.
+- `$site->rich(?string $text)` → `HtmlString`. Escapes everything, then: newline → `<br>`,
+  `[[text]]` → `<span class="text-brand">text</span>`, `**text**` → `<span class="text-ink">text</span>`.
+  This is how the client colours words inside headings without writing HTML.
+- `$site->whatsappUrl(?string $message = null)` → `https://wa.me/{contact.whatsapp}?text=…`.
+
+Images are uploaded to the `public` disk under `uploads/`. The seeder copies `public/images/*` to
+`uploads/` so seeded and uploaded images behave the same (requires `php artisan storage:link`).
+
+Purely decorative markup (SVG paths, map dot matrix, animation delays, card size patterns) stays in
+Blade: it is layout, not content.
+
+### 13.3 Admin (Filament, `/admin`)
+
+| Group | Item | Edits |
+|---|---|---|
+| — | Dashboard | Quick stats + traffic chart |
+| Laporan | Statistik | Visits, unique visitors, clicks by type, top pages, top clicked buttons; period filter 7/30/90 days |
+| Konten Halaman | Halaman | Fixed list of the 5 page rows (no create/delete). Each edit screen has one tab per visible section, in the same order as on the website, with a "Lihat di website" button |
+| Layanan & Harga | Kategori Layanan, Layanan | Service form tabs: Info · Media · Harga · Spesifikasi & Add-on · SEO |
+| Portofolio | Dokumentasi Proyek, Area Layanan | Projects scroller; coverage map pins |
+| Pengaturan | Pengaturan Situs | Tabs: Identitas · Kontak & WhatsApp · Media Sosial |
+
+All labels and helper text are in Bahasa Indonesia. Every heading field explains the `[[ ]]` / `**  **`
+colouring syntax.
+
+### 13.4 Analytics
+
+- Middleware `App\Http\Middleware\TrackPageView` on public `web` routes: records only `GET`,
+  2xx HTML responses. It skips `/admin*`, `/livewire*`, logged-in admins, known bots (user-agent
+  regex) and `DNT: 1`.
+- `POST /t/klik` (`analytics.click`), CSRF-exempt, throttled 60/min, returns 204. Body:
+  `type, label?, target?, path`.
+- `resources/js/analytics.js` (its own Vite entry) delegates clicks: `wa.me` → whatsapp,
+  `tel:` → phone, `mailto:` → email, `[data-track="cta|service|social"]` otherwise. It sends with
+  `navigator.sendBeacon`.

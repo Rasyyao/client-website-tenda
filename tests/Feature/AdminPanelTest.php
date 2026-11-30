@@ -2,28 +2,41 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Resources\Faqs\Pages\CreateFaq;
-use App\Filament\Resources\Faqs\Pages\ListFaqs;
-use App\Filament\Resources\Pages\Pages\CreatePage;
+use App\Enums\ClickType;
+use App\Filament\Pages\ManageSiteSettings;
+use App\Filament\Pages\Statistics;
+use App\Filament\Resources\CoverageLocations\Pages\CreateCoverageLocation;
+use App\Filament\Resources\CoverageLocations\Pages\ListCoverageLocations;
+use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Filament\Resources\Pages\Pages\ListPages;
+use App\Filament\Resources\Projects\Pages\CreateProject;
+use App\Filament\Resources\Projects\Pages\ListProjects;
 use App\Filament\Resources\ServiceCategories\Pages\CreateServiceCategory;
 use App\Filament\Resources\ServiceCategories\Pages\ListServiceCategories;
 use App\Filament\Resources\Services\Pages\CreateService;
 use App\Filament\Resources\Services\Pages\EditService;
 use App\Filament\Resources\Services\Pages\ListServices;
-use App\Filament\Resources\Testimonials\Pages\CreateTestimonial;
-use App\Filament\Resources\Testimonials\Pages\ListTestimonials;
+use App\Filament\Widgets\ClicksByTypeChart;
 use App\Filament\Widgets\QuickStats;
-use App\Models\Faq;
+use App\Filament\Widgets\TopClicksTable;
+use App\Filament\Widgets\TopPagesTable;
+use App\Filament\Widgets\TrafficChart;
+use App\Filament\Widgets\TrafficOverview;
+use App\Models\ClickEvent;
+use App\Models\CoverageLocation;
 use App\Models\Page;
-use App\Models\PriceItem;
+use App\Models\PageView;
+use App\Models\Project;
 use App\Models\Service;
 use App\Models\ServiceCategory;
-use App\Models\Testimonial;
+use App\Models\Setting;
 use App\Models\User;
 use Filament\Forms\Components\Repeater;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class AdminPanelTest extends TestCase
@@ -34,6 +47,8 @@ class AdminPanelTest extends TestCase
     {
         parent::setUp();
 
+        Storage::fake('public');
+        $this->seed();
         $this->actingAs(User::factory()->create());
     }
 
@@ -44,73 +59,134 @@ class AdminPanelTest extends TestCase
         $this->get('/admin')->assertRedirect('/admin/login');
     }
 
-    public function test_dashboard_loads_for_authenticated_user(): void
+    public function test_dashboard_has_theme_toggle_and_link_to_the_website(): void
     {
-        $this->get('/admin')->assertOk();
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('data-theme-toggle', false)
+            ->assertSee('Lihat Website')
+            ->assertSee(route('home'), false);
     }
 
-    public function test_quick_stats_widget_counts_active_services_and_prices(): void
+    public function test_quick_stats_widget_shows_content_and_traffic_totals(): void
     {
-        $services = Service::factory()->count(2)->create();
-        Service::factory()->inactive()->create();
-        PriceItem::factory()->count(3)->for($services->first())->create();
+        PageView::factory()->count(3)->create();
 
         Livewire::test(QuickStats::class)
             ->assertOk()
             ->assertSee('Layanan Aktif')
-            ->assertSee('Item Harga');
+            ->assertSee('Kunjungan Hari Ini');
     }
 
-    public function test_service_category_list_and_create(): void
+    public function test_statistics_page_and_widgets_load_with_data(): void
     {
-        $categories = ServiceCategory::factory()->count(3)->create();
+        PageView::factory()->count(10)->create();
+        ClickEvent::factory()->count(5)->create(['type' => ClickType::Whatsapp, 'label' => 'Konsultasi Gratis']);
 
+        $this->get(Statistics::getUrl())->assertOk()->assertSee('Statistik');
+
+        Livewire::test(TrafficOverview::class)->assertOk()->assertSee('Pengunjung Unik')->assertSee('Klik WhatsApp');
+        Livewire::test(TrafficChart::class)->assertOk();
+        Livewire::test(ClicksByTypeChart::class)->assertOk();
+        Livewire::test(TopPagesTable::class)->assertOk();
+        Livewire::test(TopClicksTable::class)->assertOk()->assertSee('Konsultasi Gratis');
+    }
+
+    public function test_pages_list_shows_the_fixed_pages_without_create_or_delete(): void
+    {
+        Livewire::test(ListPages::class)
+            ->assertOk()
+            ->assertCanSeeTableRecords(Page::query()->get())
+            ->assertActionDoesNotExist('create');
+
+        $this->assertEqualsCanonicalizing(
+            ['home', 'services', 'about', 'service-detail', 'global'],
+            Page::query()->pluck('slug')->all(),
+        );
+    }
+
+    #[TestWith(['home'])]
+    #[TestWith(['services'])]
+    #[TestWith(['about'])]
+    #[TestWith(['service-detail'])]
+    #[TestWith(['global'])]
+    public function test_every_page_editor_loads(string $slug): void
+    {
+        $page = Page::query()->where('slug', $slug)->firstOrFail();
+
+        Livewire::test(EditPage::class, ['record' => $page->getRouteKey()])->assertOk();
+    }
+
+    public function test_editing_home_content_updates_the_website(): void
+    {
+        $page = Page::query()->where('slug', 'home')->firstOrFail();
+
+        Livewire::test(EditPage::class, ['record' => $page->getRouteKey()])
+            ->fillForm(['content' => ['hero' => ['title' => 'Judul Dari Admin']]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('Judul Dari Admin', $page->fresh()->content['hero']['title']);
+        $this->get(route('home'))->assertSee('Judul Dari Admin');
+    }
+
+    public function test_site_settings_page_loads_and_saves(): void
+    {
+        Livewire::test(ManageSiteSettings::class)
+            ->assertOk()
+            ->fillForm(['contact' => ['phone' => '+62 877-1234-5678']])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('+62 877-1234-5678', Setting::query()->where('key', 'contact')->firstOrFail()->value['phone']);
+        $this->get(route('home'))->assertSee('+62 877-1234-5678');
+    }
+
+    public function test_site_settings_validates_whatsapp_number(): void
+    {
+        Livewire::test(ManageSiteSettings::class)
+            ->fillForm(['contact' => ['whatsapp' => '0812-abc']])
+            ->call('save')
+            ->assertHasFormErrors(['contact.whatsapp']);
+    }
+
+    public function test_service_category_list_create_and_unique_slug(): void
+    {
         Livewire::test(ListServiceCategories::class)
             ->assertOk()
-            ->assertCanSeeTableRecords($categories);
+            ->assertCanSeeTableRecords(ServiceCategory::query()->get());
 
         Livewire::test(CreateServiceCategory::class)
-            ->fillForm([
-                'name' => 'Tenda Sarnafil',
-                'slug' => 'tenda-sarnafil',
-                'short_description' => 'Tenda kokoh untuk acara besar.',
-                'is_active' => true,
-            ])
+            ->fillForm(['name' => 'Dekorasi', 'slug' => 'dekorasi', 'is_active' => true])
             ->call('create')
             ->assertHasNoFormErrors();
 
-        $this->assertDatabaseHas(ServiceCategory::class, ['slug' => 'tenda-sarnafil']);
-    }
-
-    public function test_service_category_slug_must_be_unique(): void
-    {
-        ServiceCategory::factory()->create(['slug' => 'tenda-roder']);
-
         Livewire::test(CreateServiceCategory::class)
-            ->fillForm(['name' => 'Tenda Roder', 'slug' => 'tenda-roder'])
+            ->fillForm(['name' => 'Dekorasi Lagi', 'slug' => 'dekorasi'])
             ->call('create')
             ->assertHasFormErrors(['slug' => 'unique']);
     }
 
-    public function test_service_list_and_create_with_price_items_stored_as_integer_rupiah(): void
+    public function test_service_list_and_create_with_price_items(): void
     {
-        $services = Service::factory()->count(3)->create();
-
         Livewire::test(ListServices::class)
             ->assertOk()
-            ->assertCanSeeTableRecords($services);
+            ->assertCanSeeTableRecords(Service::query()->get());
 
-        $category = ServiceCategory::factory()->create();
+        $category = ServiceCategory::query()->firstOrFail();
         $undoRepeaterFake = Repeater::fake();
 
         Livewire::test(CreateService::class)
             ->fillForm([
                 'service_category_id' => $category->id,
-                'name' => 'Tenda Roder 5x5',
-                'slug' => 'tenda-roder-5x5',
+                'name' => 'Tenda Dome',
+                'slug' => 'tenda-dome',
+                'short_name' => 'Tenda Dome',
+                'image' => UploadedFile::fake()->image('dome.jpg'),
+                'image_alt' => 'Tenda dome putih di lapangan',
                 'is_active' => true,
                 'priceItems' => [
-                    ['label' => 'Ukuran 5x5 m', 'price' => 1500000, 'unit' => '/hari'],
+                    ['label' => 'Dome 10 m', 'area' => '78 m²', 'capacity' => '± 150 orang', 'price' => 1500000, 'package_price' => 4000000],
                 ],
             ])
             ->call('create')
@@ -118,95 +194,68 @@ class AdminPanelTest extends TestCase
 
         $undoRepeaterFake();
 
-        $service = Service::query()->where('slug', 'tenda-roder-5x5')->firstOrFail();
-        $this->assertSame($category->id, $service->service_category_id);
+        $service = Service::query()->where('slug', 'tenda-dome')->firstOrFail();
+        $this->assertStringStartsWith('uploads/', $service->image);
         $this->assertSame(1500000, $service->priceItems()->firstOrFail()->price);
+        $this->assertSame(4000000, $service->priceItems()->firstOrFail()->package_price);
     }
 
     public function test_service_edit_page_loads(): void
     {
-        $service = Service::factory()->create();
+        $service = Service::query()->firstOrFail();
 
-        Livewire::test(EditService::class, ['record' => $service->getRouteKey()])
-            ->assertOk();
+        Livewire::test(EditService::class, ['record' => $service->getRouteKey()])->assertOk();
     }
 
-    public function test_testimonial_list_and_create(): void
+    public function test_project_list_and_create_with_image_upload(): void
     {
-        $testimonials = Testimonial::factory()->count(3)->create();
-
-        Livewire::test(ListTestimonials::class)
+        Livewire::test(ListProjects::class)
             ->assertOk()
-            ->assertCanSeeTableRecords($testimonials);
+            ->assertCanSeeTableRecords(Project::query()->get());
 
-        Livewire::test(CreateTestimonial::class)
+        Livewire::test(CreateProject::class)
             ->fillForm([
-                'name' => 'Budi',
-                'role_or_event' => 'Pernikahan',
-                'quote' => 'Tendanya rapi dan tepat waktu.',
-                'rating' => 5,
+                'title' => 'Konser Uji',
+                'meta' => 'Purwokerto · Tenda Roder',
+                'year' => 2026,
+                'image' => UploadedFile::fake()->image('konser.jpg'),
+                'image_alt' => 'Penonton konser malam',
                 'is_active' => true,
             ])
             ->call('create')
             ->assertHasNoFormErrors();
 
-        $this->assertDatabaseHas(Testimonial::class, ['name' => 'Budi', 'rating' => 5]);
+        $project = Project::query()->where('title', 'Konser Uji')->firstOrFail();
+        Storage::disk('public')->assertExists($project->image);
     }
 
-    public function test_testimonial_rating_must_be_between_one_and_five(): void
+    public function test_project_image_requires_alt_text(): void
     {
-        Livewire::test(CreateTestimonial::class)
-            ->fillForm(['name' => 'Budi', 'quote' => 'Bagus.', 'rating' => 6])
+        Livewire::test(CreateProject::class)
+            ->fillForm(['title' => 'Tanpa Alt', 'year' => 2026, 'image' => UploadedFile::fake()->image('a.jpg')])
             ->call('create')
-            ->assertHasFormErrors(['rating']);
+            ->assertHasFormErrors(['image_alt' => 'required']);
     }
 
-    public function test_faq_list_and_create(): void
+    public function test_coverage_location_list_and_create(): void
     {
-        $faqs = Faq::factory()->count(3)->create();
-
-        Livewire::test(ListFaqs::class)
+        Livewire::test(ListCoverageLocations::class)
             ->assertOk()
-            ->assertCanSeeTableRecords($faqs);
+            ->assertCanSeeTableRecords(CoverageLocation::query()->get());
 
-        Livewire::test(CreateFaq::class)
+        Livewire::test(CreateCoverageLocation::class)
             ->fillForm([
-                'question' => 'Apakah harga termasuk ongkir?',
-                'answer' => 'Belum, ongkir dihitung sesuai lokasi.',
+                'name' => 'Brebes',
+                'zone' => 'purwokerto',
+                'is_hub' => false,
+                'pin_x' => 520,
+                'pin_y' => 300,
+                'label_position' => 'left',
                 'is_active' => true,
             ])
             ->call('create')
             ->assertHasNoFormErrors();
 
-        $this->assertDatabaseHas(Faq::class, ['question' => 'Apakah harga termasuk ongkir?']);
-    }
-
-    public function test_page_list_and_create(): void
-    {
-        $pages = Page::factory()->count(3)->create();
-
-        Livewire::test(ListPages::class)
-            ->assertOk()
-            ->assertCanSeeTableRecords($pages);
-
-        Livewire::test(CreatePage::class)
-            ->fillForm([
-                'title' => 'Syarat & Ketentuan',
-                'slug' => 'syarat-ketentuan',
-                'status' => 'draft',
-            ])
-            ->call('create')
-            ->assertHasNoFormErrors();
-
-        $this->assertDatabaseHas(Page::class, ['slug' => 'syarat-ketentuan', 'status' => 'draft']);
-    }
-
-    public function test_published_scope_excludes_drafts_and_future_pages(): void
-    {
-        $published = Page::factory()->published()->create();
-        Page::factory()->create(['status' => 'draft']);
-        Page::factory()->published()->create(['published_at' => now()->addDay()]);
-
-        $this->assertEquals([$published->id], Page::query()->published()->pluck('id')->all());
+        $this->assertDatabaseHas(CoverageLocation::class, ['name' => 'Brebes', 'zone' => 'purwokerto']);
     }
 }
