@@ -10,7 +10,7 @@
     $benefitItems = $benefits['items'] ?? [];
 @endphp
 
-<x-layout page-slug="services">
+<x-layout page-slug="services" :image="$hero['image'] ?? null" :image-alt="$hero['image_alt'] ?? null" :breadcrumbs="[$site->content('global', 'nav.services_label', 'Layanan & Harga') => route('services')]">
     <x-site.page-hero
         :image="$hero['image'] ?? ''"
         :image-alt="$hero['image_alt'] ?? ''"

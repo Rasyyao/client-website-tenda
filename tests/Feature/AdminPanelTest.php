@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\ClickType;
 use App\Filament\Pages\ManageSiteSettings;
 use App\Filament\Pages\Statistics;
+use App\Filament\Resources\CoverageLocations\CoverageLocationResource;
 use App\Filament\Resources\CoverageLocations\Pages\CreateCoverageLocation;
 use App\Filament\Resources\CoverageLocations\Pages\ListCoverageLocations;
 use App\Filament\Resources\Pages\Pages\EditPage;
@@ -309,5 +310,27 @@ class AdminPanelTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertDatabaseHas(CoverageLocation::class, ['name' => 'Brebes', 'zone' => 'purwokerto']);
+    }
+
+    public function test_coverage_location_form_shows_clickable_map_with_other_pins(): void
+    {
+        $location = CoverageLocation::query()->where('name', 'Purwokerto')->firstOrFail();
+
+        $this->get(CoverageLocationResource::getUrl('edit', ['record' => $location]))
+            ->assertOk()
+            ->assertSee('data-map-dots', false)
+            ->assertSee('tempel koordinat dari Google Maps')
+            ->assertSee('Tangerang')
+            ->assertSee('data.pin_x', false);
+    }
+
+    public function test_site_settings_accepts_a_pasted_verification_meta_tag(): void
+    {
+        Livewire::test(ManageSiteSettings::class)
+            ->fillForm(['site' => ['google_site_verification' => '<meta name="google-site-verification" content="abc123XYZ" />']])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('abc123XYZ', Setting::query()->where('key', 'site')->firstOrFail()->value['google_site_verification']);
     }
 }

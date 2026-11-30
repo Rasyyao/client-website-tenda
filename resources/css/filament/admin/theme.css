@@ -74,3 +74,8 @@
 .fi-header-heading {
     letter-spacing: -0.02em;
 }
+
+/* Coverage map picker: the neutral Java dots are ink-on-cream on the public site; lift them in dark mode. */
+.dark .coverage-map-picker [data-map-dots='other'] {
+    fill: #ffffff;
+}

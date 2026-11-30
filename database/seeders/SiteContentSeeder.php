@@ -46,8 +46,8 @@ class SiteContentSeeder extends Seeder
                 'name' => 'Pratama Jaya',
                 'legal_name' => 'Pratama Jaya Tenda',
                 'tagline' => 'Sewa tenda dan perlengkapan acara — spesialis konser & festival, siap juga untuk pameran, event korporat, pernikahan outdoor, hingga acara kampus. Berpusat di Tangerang & Purwokerto.',
-                'meta_description' => 'Sewa tenda dan perlengkapan acara — spesialis konser & festival, siap juga untuk pameran, event korporat, pernikahan outdoor, hingga acara kampus. Berpusat di Tangerang & Purwokerto.',
-                'default_title_suffix' => 'Sewa Tenda, Konser & Perlengkapan Event',
+                'meta_description' => 'Sewa tenda event di Tangerang & Purwokerto: tenda roder, sound system, lighting, panggung & LED screen untuk konser, pameran, wisuda, dan pernikahan outdoor.',
+                'default_title_suffix' => 'Sewa Tenda Event Tangerang & Purwokerto',
             ],
             'contact' => [
                 'phone' => '+62 812-3456-7890',
@@ -84,8 +84,8 @@ class SiteContentSeeder extends Seeder
             [
                 'slug' => 'home',
                 'title' => 'Beranda',
-                'meta_title' => null,
-                'meta_description' => 'Sewa tenda dan perlengkapan acara — spesialis konser & festival, siap juga untuk pameran, event korporat, pernikahan outdoor, hingga acara kampus. Berpusat di Tangerang & Purwokerto.',
+                'meta_title' => 'Sewa Tenda Event Tangerang & Purwokerto',
+                'meta_description' => 'Sewa tenda event di Tangerang & Purwokerto: tenda roder, sound system, lighting, panggung & LED screen untuk konser, pameran, wisuda, dan pernikahan outdoor.',
                 'content' => [
                     'hero' => [
                         'badge' => 'Sewa tenda & produksi event — spesialis konser sejak 2012',
@@ -152,8 +152,8 @@ class SiteContentSeeder extends Seeder
             [
                 'slug' => 'services',
                 'title' => 'Layanan & Harga',
-                'meta_title' => 'Layanan & Harga',
-                'meta_description' => 'Mulai dari sewa tenda roder & sarnafil untuk berbagai acara, hingga paket FOH, lighting, stage, LED screen, dan genset berstandar konser — milik sendiri dengan harga yang jelas sejak awal.',
+                'meta_title' => 'Harga Sewa Tenda, Sound & Panggung',
+                'meta_description' => 'Daftar harga sewa tenda roder, sound system, lighting, panggung, LED screen & genset di Tangerang dan Purwokerto. Harga jelas, termasuk pasang & bongkar.',
                 'content' => [
                     'hero' => [
                         'image' => $this->copyImage('crowd-orange.jpg'),
@@ -208,8 +208,8 @@ class SiteContentSeeder extends Seeder
             [
                 'slug' => 'about',
                 'title' => 'Tentang Kami',
-                'meta_title' => 'Tentang Kami',
-                'meta_description' => 'Sejak 2012 kami menyediakan tenda dan produksi panggung untuk 650+ acara — mulai dari konser & festival musik, pameran, event korporat, hingga resepsi besar.',
+                'meta_title' => 'Tentang Kami: Vendor Tenda Sejak 2012',
+                'meta_description' => 'Pratama Jaya Tenda — vendor sewa tenda & panggung konser sejak 2012 dengan 650+ acara. Unit milik sendiri, berpusat di Tangerang dan Purwokerto.',
                 'content' => [
                     'hero' => [
                         'image' => $this->copyImage('heart-hands.jpg'),
@@ -486,6 +486,8 @@ class SiteContentSeeder extends Seeder
         $services = [
             [
                 'slug' => 'tenda-roder',
+                'meta_title' => 'Sewa Tenda Roder & Sarnafil',
+                'meta_description' => 'Sewa tenda roder & sarnafil di Tangerang dan Purwokerto mulai Rp 85rb/m² — untuk konser, pameran, wisuda, hingga pernikahan outdoor. Termasuk pasang & bongkar.',
                 'name' => 'Tenda Roder & Sarnafil',
                 'short_name' => 'Tenda Roder & Event',
                 'category' => 'tenda',
@@ -537,6 +539,8 @@ class SiteContentSeeder extends Seeder
             ],
             [
                 'slug' => 'foh-sound-system',
+                'meta_title' => 'Sewa Sound System & FOH Konser',
+                'meta_description' => 'Sewa sound system line array & FOH standar konser di Tangerang dan Purwokerto mulai Rp 6,5 jt/show — lengkap dengan mixer digital dan sound engineer.',
                 'name' => 'FOH & Sound System',
                 'short_name' => 'FOH & Sound System',
                 'category' => 'sound',
@@ -576,6 +580,8 @@ class SiteContentSeeder extends Seeder
             ],
             [
                 'slug' => 'lighting-effects',
+                'meta_title' => 'Sewa Lighting Panggung & Effects',
+                'meta_description' => 'Sewa lighting panggung: moving head, beam, wash & follow spot, diprogram lighting designer. Melayani Tangerang, Jakarta & Purwokerto mulai Rp 8,5 jt/show.',
                 'name' => 'Lighting & Effects',
                 'short_name' => 'Lighting & Effects',
                 'category' => 'lighting',
@@ -614,6 +620,8 @@ class SiteContentSeeder extends Seeder
             ],
             [
                 'slug' => 'stage-rigging',
+                'meta_title' => 'Sewa Panggung, Stage & Rigging',
+                'meta_description' => 'Sewa panggung modular, ground support & truss rigging bersertifikat di Tangerang dan Purwokerto mulai Rp 350rb/m² untuk konser, festival & acara instansi.',
                 'name' => 'Stage & Rigging',
                 'short_name' => 'Stage & Rigging',
                 'category' => 'stage',
@@ -652,6 +660,8 @@ class SiteContentSeeder extends Seeder
             ],
             [
                 'slug' => 'led-screen-videotron',
+                'meta_title' => 'Sewa LED Screen & Videotron',
+                'meta_description' => 'Sewa LED screen / videotron P3.9 outdoor & indoor mulai Rp 450rb/m², termasuk processor dan operator. Melayani Tangerang, Jakarta & Purwokerto.',
                 'name' => 'LED Screen & Videotron',
                 'short_name' => 'LED Screen & Videotron',
                 'category' => 'led',
@@ -690,6 +700,8 @@ class SiteContentSeeder extends Seeder
             ],
             [
                 'slug' => 'genset-power',
+                'meta_title' => 'Sewa Genset Silent 60–500 kVA',
+                'meta_description' => 'Sewa genset silent 60–500 kVA untuk event mulai Rp 3,5 jt/hari — panel distribusi, kabel & operator standby. Melayani Tangerang dan Purwokerto.',
                 'name' => 'Genset & Power',
                 'short_name' => 'Genset & Power',
                 'category' => 'power',
@@ -728,6 +740,8 @@ class SiteContentSeeder extends Seeder
             ],
             [
                 'slug' => 'barikade-crowd-control',
+                'meta_title' => 'Sewa Barikade & Mojo Barrier',
+                'meta_description' => 'Sewa mojo barrier & barikade besi untuk konser, antrean tiket, dan pameran mulai Rp 75rb/m. Melayani area Tangerang, Jakarta & Purwokerto.',
                 'name' => 'Barikade & Crowd Control',
                 'short_name' => 'Barikade & Crowd Control',
                 'category' => 'power',
@@ -780,7 +794,7 @@ class SiteContentSeeder extends Seeder
                     'kicker' => $serviceData['kicker'],
                     'badge' => $serviceData['badge'],
                     'image' => $this->copyImage($serviceData['image']),
-                    'image_alt' => $serviceData['name'],
+                    'image_alt' => 'Sewa '.$serviceData['name'].' — Pratama Jaya Tenda',
                     'gallery' => $gallery,
                     'starting_price' => $serviceData['starting_price'],
                     'unit' => $serviceData['unit'],
@@ -797,8 +811,8 @@ class SiteContentSeeder extends Seeder
                     'is_featured' => $serviceData['badge'] !== null,
                     'is_active' => true,
                     'sort_order' => $index,
-                    'meta_title' => $serviceData['name'],
-                    'meta_description' => $serviceData['description'],
+                    'meta_title' => $serviceData['meta_title'],
+                    'meta_description' => $serviceData['meta_description'],
                 ],
             );
 

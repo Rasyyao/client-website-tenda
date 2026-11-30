@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Models\Setting;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -202,6 +203,40 @@ class ManageSiteSettings extends Page
                                             ->helperText('Seret untuk mengubah urutan tombol media sosial di footer.'),
                                     ]),
                             ]),
+                        Tab::make('SEO & Google')
+                            ->icon(Heroicon::OutlinedMagnifyingGlass)
+                            ->schema([
+                                Section::make('Gambar Saat Dibagikan')
+                                    ->description('Gambar pratinjau saat tautan website dibagikan di WhatsApp, Facebook, atau X, juga dipakai sebagai foto bisnis di hasil pencarian Google.')
+                                    ->schema([
+                                        FileUpload::make('site.og_image')
+                                            ->label('Gambar Bagikan Bawaan')
+                                            ->image()
+                                            ->disk('public')
+                                            ->directory('uploads')
+                                            ->imageEditor()
+                                            ->imageAspectRatio('1.91:1')
+                                            ->automaticallyCropImagesToAspectRatio()
+                                            ->helperText('Ukuran ideal 1200 × 630 piksel. Halaman layanan otomatis memakai foto layanannya sendiri; bila dikosongkan, dipakai foto Hero Beranda.'),
+                                    ]),
+                                Section::make('Verifikasi Mesin Pencari')
+                                    ->description('Diperlukan sekali saja untuk menghubungkan website ke Google Search Console dan Bing Webmaster Tools, lalu kirim alamat sitemap: '.url('/sitemap.xml'))
+                                    ->columns(2)
+                                    ->schema([
+                                        TextInput::make('site.google_site_verification')
+                                            ->dehydrateStateUsing(fn (?string $state): ?string => self::extractVerificationCode($state))
+                                            ->label('Kode Verifikasi Google')
+                                            ->maxLength(255)
+                                            ->placeholder('aBcD1234...')
+                                            ->helperText('Di Search Console pilih metode "Tag HTML", lalu salin isi atribut content saja (tanpa tag <meta>).'),
+                                        TextInput::make('site.bing_site_verification')
+                                            ->dehydrateStateUsing(fn (?string $state): ?string => self::extractVerificationCode($state))
+                                            ->label('Kode Verifikasi Bing')
+                                            ->maxLength(255)
+                                            ->placeholder('1A2B3C4D...')
+                                            ->helperText('Isi atribut content dari tag msvalidate.01 di Bing Webmaster Tools.'),
+                                    ]),
+                            ]),
                     ]),
             ]);
     }
@@ -232,6 +267,11 @@ class ManageSiteSettings extends Page
             $existing = Setting::query()->where('key', $group)->first();
             $existingValue = is_array($existing?->value) ? $existing->value : [];
             $incomingValue = is_array($data[$group] ?? null) ? $data[$group] : [];
+            $incomingValue = array_filter(
+                $incomingValue,
+                static fn (mixed $value, string $key): bool => $value !== null || array_key_exists($key, $existingValue),
+                ARRAY_FILTER_USE_BOTH,
+            );
 
             Setting::query()->updateOrCreate(
                 ['key' => $group],
@@ -243,6 +283,20 @@ class ManageSiteSettings extends Page
             ->title('Pengaturan disimpan')
             ->success()
             ->send();
+    }
+
+    /**
+     * Accept either the bare code or the whole <meta> tag the search console hands out.
+     */
+    public static function extractVerificationCode(?string $value): ?string
+    {
+        $value = trim((string) $value);
+
+        if (preg_match('/content=["\']([^"\']+)["\']/i', $value, $matches) === 1) {
+            return $matches[1];
+        }
+
+        return $value === '' ? null : $value;
     }
 
     /**

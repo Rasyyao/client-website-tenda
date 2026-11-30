@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\CoverageLocations\Schemas;
 
+use App\Filament\Forms\Components\CoverageMapPicker;
 use App\Models\CoverageLocation;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -54,13 +55,14 @@ class CoverageLocationForm
                             ->default(true)
                             ->helperText('Nonaktifkan untuk menyembunyikan titik ini dari peta Jangkauan Layanan.'),
                     ]),
-                Section::make('Posisi di peta (lanjutan)')
-                    ->description('Koordinat pin pada kanvas peta Pulau Jawa berukuran 1280 × 560 piksel. X = kiri (0) ke kanan (1280), Y = atas (0) ke bawah (560).')
-                    ->collapsible()
-                    ->collapsed()
+                Section::make('Posisi di peta')
+                    ->description('Klik peta untuk menaruh pin, atau tempel koordinat dari Google Maps. Angka X/Y di bawah terisi otomatis.')
                     ->columns(3)
                     ->columnSpanFull()
                     ->schema([
+                        CoverageMapPicker::make('map_picker')
+                            ->hiddenLabel()
+                            ->columnSpanFull(),
                         TextInput::make('pin_x')
                             ->label('Koordinat X (0–1280)')
                             ->numeric()
@@ -70,7 +72,7 @@ class CoverageLocationForm
                             ->required()
                             ->default(500)
                             ->placeholder('577.5')
-                            ->helperText('Posisi horizontal pin dari kiri (0) ke kanan (1280).'),
+                            ->helperText('Terisi otomatis saat peta diklik. Kiri (0) ke kanan (1280).'),
                         TextInput::make('pin_y')
                             ->label('Koordinat Y (0–560)')
                             ->numeric()
@@ -80,7 +82,7 @@ class CoverageLocationForm
                             ->required()
                             ->default(300)
                             ->placeholder('330.5')
-                            ->helperText('Posisi vertikal pin dari atas (0) ke bawah (560).'),
+                            ->helperText('Terisi otomatis saat peta diklik. Atas (0) ke bawah (560).'),
                         Select::make('label_position')
                             ->label('Posisi Label Pin')
                             ->required()

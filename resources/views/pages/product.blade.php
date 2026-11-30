@@ -27,9 +27,16 @@
     $brandName = (string) $site->setting('site.name', 'Pratama Jaya');
     $whatsappBase = $site->whatsappUrl().'?text=';
     $orderMessage = fn (string $size): string => $site->whatsappUrl("Halo {$brandName}, saya ingin pesan {$service->name} ukuran {$size}.");
+
+    $shareImage = $service->image ?: $gallery->first();
+    $seoBreadcrumbs = [
+        $site->content('global', 'nav.services_label', 'Layanan & Harga') => route('services'),
+        $service->name => route('services.show', $service->slug),
+    ];
+    $serviceSchema = [app(\App\Services\StructuredData::class)->service($service, $shareImage ? url($site->image($shareImage)) : null)];
 @endphp
 
-<x-layout :title="$service->meta_title ?: $service->name" :description="$service->meta_description ?: $service->description" page-slug="service-detail">
+<x-layout :title="$service->meta_title ?: 'Sewa '.$service->name" :description="$service->meta_description ?: $service->description" page-slug="service-detail" :image="$shareImage" :image-alt="$service->image_alt ?: $service->name" :breadcrumbs="$seoBreadcrumbs" :schema="$serviceSchema">
     <x-site.nav :dark="false" />
 
     <div class="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">

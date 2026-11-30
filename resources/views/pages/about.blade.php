@@ -17,7 +17,7 @@
     $termItems = $terms['items'] ?? [];
 @endphp
 
-<x-layout page-slug="about">
+<x-layout page-slug="about" :image="$hero['image'] ?? null" :image-alt="$hero['image_alt'] ?? null" :breadcrumbs="[$site->content('global', 'nav.about_label', 'Tentang Kami') => route('about')]">
     <x-site.page-hero
         :image="$hero['image'] ?? ''"
         :image-alt="$hero['image_alt'] ?? ''"
