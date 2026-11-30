@@ -15,14 +15,17 @@ return new class extends Migration
             $table->id();
             $table->foreignId('service_id')->constrained()->cascadeOnDelete();
             $table->string('label');
-            $table->unsignedBigInteger('price');
-            $table->string('unit')->nullable();
+            $table->string('area')->nullable();
+            $table->string('capacity')->nullable();
+            $table->string('group', 50)->nullable();
+            $table->unsignedBigInteger('price')->nullable();
+            $table->unsignedBigInteger('package_price')->nullable();
+            $table->string('unit', 50)->nullable();
             $table->string('price_note')->nullable();
+            $table->boolean('is_popular')->default(false);
             $table->boolean('is_negotiable')->default(false);
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
-
-            $table->index(['service_id', 'sort_order']);
         });
     }
 

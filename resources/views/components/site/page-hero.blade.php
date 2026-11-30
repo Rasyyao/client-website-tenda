@@ -1,5 +1,6 @@
 @props([
     'image',
+    'imageAlt' => '',
     'badge',
     'leftNote',
     'rightNote',
@@ -11,7 +12,7 @@
 
 <section class="p-3 sm:p-5">
     <div class="relative isolate flex min-h-[760px] flex-col overflow-hidden rounded-[28px] bg-ink px-4 pt-5 pb-8 text-white sm:min-h-[860px] sm:rounded-[32px] sm:px-7 sm:pt-9 lg:px-10">
-        <img src="{{ asset('images/'.$image) }}" alt="" class="absolute inset-0 -z-20 size-full scale-105 object-cover blur-[2px]" data-parallax="0.12" fetchpriority="high">
+        <img src="{{ $site->image($image) }}" alt="{{ $imageAlt }}" width="1600" height="900" class="absolute inset-0 -z-20 size-full scale-105 object-cover blur-[2px]" data-parallax="0.12" fetchpriority="high">
         <div class="absolute inset-0 -z-10 bg-[#0d0a08]/70"></div>
         <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,transparent_10%,#0d0a08_80%)]"></div>
 

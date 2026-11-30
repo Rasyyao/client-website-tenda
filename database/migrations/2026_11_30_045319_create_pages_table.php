@@ -13,15 +13,12 @@ return new class extends Migration
     {
         Schema::create('pages', function (Blueprint $table): void {
             $table->id();
-            $table->string('title');
             $table->string('slug')->unique();
-            $table->json('blocks')->nullable();
-            $table->string('status')->default('draft');
-            $table->timestamp('published_at')->nullable();
-            $table->unsignedInteger('sort_order')->default(0);
+            $table->string('title');
+            $table->json('content')->nullable();
+            $table->string('meta_title')->nullable();
+            $table->string('meta_description')->nullable();
             $table->timestamps();
-
-            $table->index(['status', 'published_at']);
         });
     }
 

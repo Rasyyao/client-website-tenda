@@ -11,9 +11,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'service_id',
     'label',
+    'area',
+    'capacity',
+    'group',
     'price',
+    'package_price',
     'unit',
     'price_note',
+    'is_popular',
     'is_negotiable',
     'sort_order',
 ])]
@@ -31,6 +36,8 @@ class PriceItem extends Model
     {
         return [
             'price' => 'integer',
+            'package_price' => 'integer',
+            'is_popular' => 'boolean',
             'is_negotiable' => 'boolean',
             'sort_order' => 'integer',
         ];

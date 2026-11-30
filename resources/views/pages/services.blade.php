@@ -1,40 +1,31 @@
 @php
-    $whatsappUrl = 'https://wa.me/'.config('site.whatsapp');
-    $productList = collect($products)->map(fn (array $product, string $slug) => [...$product, 'slug' => $slug])->values();
+    $hero = $site->content('services', 'hero', []);
+    $catalog = $site->content('services', 'catalog', []);
+    $flow = $site->content('services', 'flow', []);
+    $benefits = $site->content('services', 'benefits', []);
 
-    $steps = [
-        ['icon' => 'chat', 'when' => 'Hari ini', 'title' => 'Konsultasi via WhatsApp', 'text' => 'Kirim tanggal, jenis acara (konser, pameran, korporat, atau resepsi), lokasi venue, serta kebutuhan tenda dan alat.'],
-        ['icon' => 'pin', 'when' => '1 — 2 hari', 'title' => 'Survei & penawaran', 'text' => 'Tim kami survei venue gratis, lalu kirim penawaran lengkap beserta layout tenda dan panggung.'],
-        ['icon' => 'file', 'when' => 'Setelah deal', 'title' => 'DP & kunci tanggal', 'text' => 'Bayar DP 50% — tanggal dan unit langsung terkunci untuk acara Anda.'],
-        ['icon' => 'truck', 'when' => 'H-2 / H-1', 'title' => 'Kirim & pasang', 'text' => 'Kru dan truk tiba di venue, tenda serta perlengkapan dipasang dan diuji.'],
-        ['icon' => 'tent', 'when' => 'Hari H', 'title' => 'Acara & bongkar', 'text' => 'Teknisi standby selama acara, lalu semua dibongkar dan venue bersih kembali.'],
-    ];
-
-    $benefits = [
-        ['icon' => 'box', 'title' => 'Alat milik sendiri', 'text' => 'Tanpa sub-vendor — jadwal, stok, dan kualitas alat kami kendalikan sendiri.'],
-        ['icon' => 'hammer', 'title' => 'Pasang & bongkar oleh kru', 'text' => 'Sudah termasuk harga. Kru terlatih memasang dan membongkar tepat waktu.'],
-        ['icon' => 'pin', 'title' => 'Survei venue gratis', 'text' => 'Kami ukur lahan, cek akses truk, dan titik listrik sebelum penawaran.'],
-        ['icon' => 'shield', 'title' => 'Cek keamanan struktur', 'text' => 'Beban angin dan titik rigging diperiksa sebelum acara dimulai.'],
-        ['icon' => 'clock', 'title' => 'Teknisi standby', 'text' => 'Satu teknisi siaga di venue selama acara berlangsung.'],
-        ['icon' => 'card', 'title' => 'Asuransi peralatan', 'text' => 'Peralatan diasuransikan selama masa sewa — Anda tenang.'],
-    ];
+    $whatsappUrl = $site->whatsappUrl();
+    $firstService = $services->first();
+    $steps = $flow['steps'] ?? [];
+    $benefitItems = $benefits['items'] ?? [];
 @endphp
 
-<x-layout title="Layanan & Harga">
+<x-layout page-slug="services">
     <x-site.page-hero
-        image="crowd-orange.jpg"
-        badge="Katalog sewa {{ now()->year }} · Tenda & {{ count($products) }} kategori perlengkapan event"
-        left-note="Termasuk pasang & bongkar"
-        right-note="Tangerang & Purwokerto · gratis transport"
-        scroll-label="Scroll ke katalog"
+        :image="$hero['image'] ?? ''"
+        :image-alt="$hero['image_alt'] ?? ''"
+        :badge="$hero['badge'] ?? ''"
+        :left-note="$hero['left_note'] ?? ''"
+        :right-note="$hero['right_note'] ?? ''"
+        :scroll-label="$hero['scroll_label'] ?? ''"
         scroll-target="#katalog">
-        <x-slot:title>Layanan <span class="text-brand">&amp;</span> Harga</x-slot:title>
-        <x-slot:subtitle>Mulai dari sewa tenda roder &amp; sarnafil untuk berbagai acara, hingga paket FOH, lighting, stage, LED screen, dan genset berstandar konser — milik sendiri dengan harga yang jelas sejak awal.</x-slot:subtitle>
+        <x-slot:title>{{ $site->rich($hero['title'] ?? '') }}</x-slot:title>
+        <x-slot:subtitle>{{ $hero['subtitle'] ?? '' }}</x-slot:subtitle>
         <x-slot:actions>
-            <a href="#katalog" class="group inline-flex items-center justify-center gap-2 rounded-full bg-brand px-7 py-4 text-[17px] font-bold transition-colors hover:bg-brand-600">
-                Lihat Katalog <x-icon name="arrow-down" class="transition-transform group-hover:translate-y-0.5" />
+            <a href="#katalog" data-track="cta" class="group inline-flex items-center justify-center gap-2 rounded-full bg-brand px-7 py-4 text-[17px] font-bold transition-colors hover:bg-brand-600">
+                {{ $hero['primary_cta_label'] ?? '' }} <x-icon name="arrow-down" class="transition-transform group-hover:translate-y-0.5" />
             </a>
-            <a href="#" class="inline-flex items-center justify-center rounded-full border border-white/30 bg-white/10 px-7 py-4 text-[17px] font-bold backdrop-blur transition-colors hover:bg-white/20">Unduh Price List (PDF)</a>
+            <a href="{{ $hero['secondary_cta_url'] ?? '#' }}" data-track="cta" class="inline-flex items-center justify-center rounded-full border border-white/30 bg-white/10 px-7 py-4 text-[17px] font-bold backdrop-blur transition-colors hover:bg-white/20">{{ $hero['secondary_cta_label'] ?? '' }}</a>
         </x-slot:actions>
     </x-site.page-hero>
 
@@ -44,15 +35,15 @@
             <div class="mx-auto max-w-[1600px] px-4 text-center sm:px-6 lg:px-10">
                 <p class="absolute top-24 right-10 hidden text-sm text-muted/60 lg:block lg:top-32">(01)</p>
                 <div data-reveal>
-                    <x-site.eyebrow class="justify-center">Katalog sewa</x-site.eyebrow>
-                    <h2 id="catalog-title" class="mt-5 text-[40px] leading-[1.02] font-medium tracking-[-0.03em] sm:text-[64px]">Pilih tenda &amp; alat untuk acara Anda.</h2>
+                    <x-site.eyebrow class="justify-center">{{ $catalog['eyebrow'] ?? '' }}</x-site.eyebrow>
+                    <h2 id="catalog-title" class="mt-5 text-[40px] leading-[1.02] font-medium tracking-[-0.03em] sm:text-[64px]">{{ $site->rich($catalog['heading'] ?? '') }}</h2>
                 </div>
 
                 <div class="no-scrollbar -mx-5 mt-8 overflow-x-auto px-5" data-reveal>
                     <div class="mx-auto flex w-max gap-1 rounded-full bg-sand p-1.5 text-[15px]" role="group" aria-label="Filter kategori">
-                        <button type="button" data-carousel-filter="all" aria-pressed="true" class="rounded-full px-[18px] py-2.5 text-muted transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:font-bold aria-pressed:text-white">Semua</button>
-                        @foreach ($categories as $key => $label)
-                            <button type="button" data-carousel-filter="{{ $key }}" aria-pressed="false" class="rounded-full px-[18px] py-2.5 text-muted transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:font-bold aria-pressed:text-white">{{ $label }}</button>
+                        <button type="button" data-carousel-filter="all" aria-pressed="true" class="rounded-full px-[18px] py-2.5 text-muted transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:font-bold aria-pressed:text-white">{{ $catalog['all_filter_label'] ?? 'Semua' }}</button>
+                        @foreach ($categories as $category)
+                            <button type="button" data-carousel-filter="{{ $category->slug }}" aria-pressed="false" class="rounded-full px-[18px] py-2.5 text-muted transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:font-bold aria-pressed:text-white">{{ $category->name }}</button>
                         @endforeach
                     </div>
                 </div>
@@ -64,61 +55,63 @@
                 <div class="absolute bottom-[-40px] left-1/2 h-16 w-[600px] max-w-[90vw] -translate-x-1/2 rounded-[50%] bg-brand/10 blur-md" aria-hidden="true"></div>
 
                 <ul class="relative size-full" aria-live="polite">
-                    @foreach ($productList as $index => $product)
-                        <li class="absolute top-1/2 left-1/2 w-[280px] sm:w-[410px]" data-carousel-item data-category="{{ $product['category'] }}"
-                            data-kicker="{{ $product['kicker'] }}" data-name="{{ $product['name'] }}" data-price="Rp {{ number_format($product['starting_price'], 0, ',', '.') }}"
-                            data-unit="/ {{ $product['unit'] }} · {{ $product['summary'] }}" data-url="{{ route('services.show', $product['slug']) }}">
-                            <button type="button" class="group relative block h-[380px] w-full overflow-hidden rounded-[28px] bg-ink text-left shadow-[0_30px_60px_-25px_rgba(17,18,20,0.5)] sm:h-[530px]" data-carousel-select="{{ $index }}" aria-label="Tampilkan {{ $product['name'] }}">
-                                <img src="{{ asset('images/'.$product['image']) }}" alt="" class="size-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy">
+                    @foreach ($services as $index => $service)
+                        <li class="absolute top-1/2 left-1/2 w-[280px] sm:w-[410px]" data-carousel-item data-category="{{ $service->category?->slug ?? '' }}"
+                            data-kicker="{{ $service->kicker }}" data-name="{{ $service->name }}" data-price="Rp {{ number_format((int) $service->starting_price, 0, ',', '.') }}"
+                            data-unit="/ {{ $service->unit }} · {{ $service->summary }}" data-url="{{ route('services.show', $service->slug) }}">
+                            <button type="button" class="group relative block h-[380px] w-full overflow-hidden rounded-[28px] bg-ink text-left shadow-[0_30px_60px_-25px_rgba(17,18,20,0.5)] sm:h-[530px]" data-carousel-select="{{ $index }}" aria-label="Tampilkan {{ $service->name }}">
+                                <img src="{{ $site->image($service->image) }}" alt="{{ $service->image_alt ?: $service->name }}" width="820" height="1060" class="size-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy">
                                 <span class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></span>
-                                <span class="absolute top-5 left-5 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-ink" data-active-only>{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }} / {{ str_pad($productList->count(), 2, '0', STR_PAD_LEFT) }}</span>
-                                @isset($product['badge'])
-                                    <span class="absolute top-5 right-5 inline-flex items-center gap-1 rounded-full bg-brand px-3 py-1.5 text-[13px] font-bold text-white" data-active-only><x-icon name="star" class="size-3" />{{ $product['badge'] }}</span>
-                                @endisset
-                                <span class="absolute bottom-6 left-5 text-[15px] font-bold text-white" data-inactive-only>{{ $product['service'] }}</span>
+                                <span class="absolute top-5 left-5 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-ink" data-active-only>{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }} / {{ str_pad((string) $services->count(), 2, '0', STR_PAD_LEFT) }}</span>
+                                @if (filled($service->badge))
+                                    <span class="absolute top-5 right-5 inline-flex items-center gap-1 rounded-full bg-brand px-3 py-1.5 text-[13px] font-bold text-white" data-active-only><x-icon name="star" class="size-3" />{{ $service->badge }}</span>
+                                @endif
+                                <span class="absolute bottom-6 left-5 text-[15px] font-bold text-white" data-inactive-only>{{ $service->short_name ?: $service->name }}</span>
                             </button>
                         </li>
                     @endforeach
                 </ul>
             </div>
 
-            <div class="mx-auto mt-14 max-w-[1600px] px-4 text-center sm:px-6 lg:px-10">
-                <div class="relative mx-auto max-w-[840px]">
-                    <p class="text-[13px] font-bold tracking-[0.18em] text-muted/80 uppercase" data-carousel-kicker>{{ $productList[0]['kicker'] }}</p>
-                    <h3 class="mt-3 text-[40px] font-medium tracking-[-0.03em] sm:text-5xl" data-carousel-name>{{ $productList[0]['name'] }}</h3>
-                    <p class="mt-3 text-[15px] text-muted">Mulai <span class="text-2xl font-bold text-brand" data-carousel-price>Rp {{ number_format($productList[0]['starting_price'], 0, ',', '.') }}</span> <span data-carousel-unit>/ {{ $productList[0]['unit'] }} · {{ $productList[0]['summary'] }}</span></p>
+            @if ($firstService)
+                <div class="mx-auto mt-14 max-w-[1600px] px-4 text-center sm:px-6 lg:px-10">
+                    <div class="relative mx-auto max-w-[840px]">
+                        <p class="text-[13px] font-bold tracking-[0.18em] text-muted/80 uppercase" data-carousel-kicker>{{ $firstService->kicker }}</p>
+                        <h3 class="mt-3 text-[40px] font-medium tracking-[-0.03em] sm:text-5xl" data-carousel-name>{{ $firstService->name }}</h3>
+                        <p class="mt-3 text-[15px] text-muted">{{ $catalog['starting_prefix'] ?? 'Mulai' }} <span class="text-2xl font-bold text-brand" data-carousel-price>Rp {{ number_format((int) $firstService->starting_price, 0, ',', '.') }}</span> <span data-carousel-unit>/ {{ $firstService->unit }} · {{ $firstService->summary }}</span></p>
 
-                    <button type="button" data-carousel-prev class="absolute top-1/2 left-0 hidden size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-line bg-white transition-colors hover:border-ink md:grid lg:-translate-x-full" aria-label="Sebelumnya"><x-icon name="arrow-left" class="size-5" /></button>
-                    <button type="button" data-carousel-next class="absolute top-1/2 right-0 hidden size-14 translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-ink text-white transition-colors hover:bg-brand md:grid lg:translate-x-full" aria-label="Berikutnya"><x-icon name="arrow-right" class="size-5" /></button>
-                </div>
-
-                <div class="mt-7 flex flex-wrap justify-center gap-3">
-                    <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 text-[15px] font-bold text-white transition-colors hover:bg-brand-600" data-carousel-whatsapp>Tanya via WhatsApp <x-icon name="arrow-up-right" /></a>
-                    <a href="{{ route('services.show', $productList[0]['slug']) }}" class="inline-flex items-center rounded-full border-[1.5px] border-ink px-6 py-3.5 text-[15px] font-bold transition-colors hover:bg-ink hover:text-white" data-carousel-link>Lihat spesifikasi</a>
-                </div>
-
-                <div class="mt-8 flex items-center justify-center gap-2">
-                    <button type="button" data-carousel-prev class="grid size-11 place-items-center rounded-full border border-line md:hidden" aria-label="Sebelumnya"><x-icon name="arrow-left" /></button>
-                    <div class="flex items-center gap-2" data-carousel-dots>
-                        @foreach ($productList as $index => $product)
-                            <button type="button" data-carousel-select="{{ $index }}" class="h-1.5 w-1.5 rounded-full bg-line transition-all aria-current:w-8 aria-current:bg-brand" aria-label="{{ $product['name'] }}"></button>
-                        @endforeach
+                        <button type="button" data-carousel-prev class="absolute top-1/2 left-0 hidden size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-line bg-white transition-colors hover:border-ink md:grid lg:-translate-x-full" aria-label="Sebelumnya"><x-icon name="arrow-left" class="size-5" /></button>
+                        <button type="button" data-carousel-next class="absolute top-1/2 right-0 hidden size-14 translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-ink text-white transition-colors hover:bg-brand md:grid lg:translate-x-full" aria-label="Berikutnya"><x-icon name="arrow-right" class="size-5" /></button>
                     </div>
-                    <button type="button" data-carousel-next class="grid size-11 place-items-center rounded-full bg-ink text-white md:hidden" aria-label="Berikutnya"><x-icon name="arrow-right" /></button>
+
+                    <div class="mt-7 flex flex-wrap justify-center gap-3">
+                        <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 text-[15px] font-bold text-white transition-colors hover:bg-brand-600" data-carousel-whatsapp>{{ $catalog['whatsapp_cta_label'] ?? '' }} <x-icon name="arrow-up-right" /></a>
+                        <a href="{{ route('services.show', $firstService->slug) }}" data-track="service" class="inline-flex items-center rounded-full border-[1.5px] border-ink px-6 py-3.5 text-[15px] font-bold transition-colors hover:bg-ink hover:text-white" data-carousel-link>{{ $catalog['detail_cta_label'] ?? '' }}</a>
+                    </div>
+
+                    <div class="mt-8 flex items-center justify-center gap-2">
+                        <button type="button" data-carousel-prev class="grid size-11 place-items-center rounded-full border border-line md:hidden" aria-label="Sebelumnya"><x-icon name="arrow-left" /></button>
+                        <div class="flex items-center gap-2" data-carousel-dots>
+                            @foreach ($services as $index => $service)
+                                <button type="button" data-carousel-select="{{ $index }}" class="h-1.5 w-1.5 rounded-full bg-line transition-all aria-current:w-8 aria-current:bg-brand" aria-label="{{ $service->name }}"></button>
+                            @endforeach
+                        </div>
+                        <button type="button" data-carousel-next class="grid size-11 place-items-center rounded-full bg-ink text-white md:hidden" aria-label="Berikutnya"><x-icon name="arrow-right" /></button>
+                    </div>
                 </div>
-            </div>
+            @endif
         </section>
 
         {{-- ============================== ALUR PEMESANAN ============================== --}}
         <section class="mx-auto max-w-[1600px] px-4 pb-24 sm:px-6 lg:px-10 lg:pb-32" aria-labelledby="flow-title">
             <div class="grid gap-8 lg:grid-cols-[1fr_420px]">
                 <div data-reveal>
-                    <x-site.eyebrow>Alur pemesanan</x-site.eyebrow>
-                    <h2 id="flow-title" class="mt-5 text-[40px] leading-[1.02] font-medium tracking-[-0.03em] sm:text-[64px]">Dari chat sampai<br>tenda &amp; panggung berdiri.</h2>
+                    <x-site.eyebrow>{{ $flow['eyebrow'] ?? '' }}</x-site.eyebrow>
+                    <h2 id="flow-title" class="mt-5 text-[40px] leading-[1.02] font-medium tracking-[-0.03em] sm:text-[64px]">{{ $site->rich($flow['heading'] ?? '') }}</h2>
                 </div>
                 <div class="flex flex-col justify-between gap-5 lg:items-end" data-reveal>
                     <p class="hidden text-sm text-muted/60 lg:block">(02)</p>
-                    <p class="text-[17px] leading-relaxed text-muted">Lima langkah sederhana. Rata-rata klien kami hanya butuh 3—5 hari dari chat pertama sampai tanggal terkunci.</p>
+                    <p class="text-[17px] leading-relaxed text-muted">{{ $flow['description'] ?? '' }}</p>
                 </div>
             </div>
 
@@ -140,7 +133,7 @@
                             'bg-brand text-white shadow-[0_20px_40px_-12px_rgba(255,90,31,0.55)]' => $index === 0,
                             'border border-line bg-white text-brand' => $index !== 0,
                         ])>
-                            <x-icon :name="$step['icon']" class="size-7 lg:size-9" :stroke="1.6" />
+                            <x-icon :name="$step['icon'] ?? 'chat'" class="size-7 lg:size-9" :stroke="1.6" />
                         </div>
                         <span class="ml-12 hidden h-8 border-l border-dashed border-[#d9d4ca] lg:block" aria-hidden="true"></span>
                         <div class="lg:contents">
@@ -149,24 +142,24 @@
                                     'relative z-10 grid size-8 place-items-center rounded-full text-xs font-bold lg:mt-0 lg:ml-[26px] lg:size-11 lg:text-[15px]',
                                     'bg-brand text-white ring-4 ring-brand/15 lg:ring-8' => $index === 0,
                                     'border-[1.5px] border-brand bg-white text-brand' => $index !== 0,
-                                ])>{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                                ])>{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
                                 <p @class([
                                     'inline-block rounded-full px-3 py-1 text-[13px] font-bold lg:mt-7',
                                     'bg-ink text-white' => $index === 0,
                                     'border border-line text-ink/80' => $index !== 0,
-                                ])>{{ $step['when'] }}</p>
+                                ])>{{ $step['when'] ?? '' }}</p>
                             </div>
-                            <h3 class="mt-2.5 text-[20px] font-medium tracking-tight sm:text-[22px] lg:mt-3">{{ $step['title'] }}</h3>
-                            <p class="mt-2 text-[15px] leading-relaxed text-muted lg:mt-3">{{ $step['text'] }}</p>
+                            <h3 class="mt-2.5 text-[20px] font-medium tracking-tight sm:text-[22px] lg:mt-3">{{ $step['title'] ?? '' }}</h3>
+                            <p class="mt-2 text-[15px] leading-relaxed text-muted lg:mt-3">{{ $step['text'] ?? '' }}</p>
                         </div>
                     </li>
                 @endforeach
             </ol>
 
             <div class="mt-16 flex flex-col items-start gap-4 rounded-[28px] border border-line p-3 pl-6 sm:flex-row sm:items-center sm:justify-between sm:rounded-full sm:pl-7" data-reveal>
-                <p class="pt-3 text-[17px] sm:pt-0">Siap mulai? Langkah pertama cukup satu chat — kami balas di jam kerja dalam 15 menit.</p>
+                <p class="pt-3 text-[17px] sm:pt-0">{{ $flow['banner_text'] ?? '' }}</p>
                 <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="inline-flex shrink-0 items-center gap-2.5 rounded-full bg-brand px-6 py-3.5 text-[17px] font-bold text-white transition-colors hover:bg-brand-600">
-                    <span class="size-2 rounded-full bg-white"></span> Mulai langkah 01 <x-icon name="arrow-up-right" />
+                    <span class="size-2 rounded-full bg-white"></span> {{ $flow['banner_cta_label'] ?? '' }} <x-icon name="arrow-up-right" />
                 </a>
             </div>
         </section>
@@ -183,18 +176,18 @@
 
             <div class="relative grid gap-8 lg:grid-cols-[1fr_380px] lg:items-end">
                 <div>
-                    <x-site.eyebrow>Keuntungan sewa di kami</x-site.eyebrow>
-                    <h2 id="benefits-title" class="mt-5 text-[36px] leading-[1.05] font-medium tracking-[-0.03em] sm:text-[56px]">Yang Anda dapat<br>di setiap sewa.</h2>
+                    <x-site.eyebrow>{{ $benefits['eyebrow'] ?? '' }}</x-site.eyebrow>
+                    <h2 id="benefits-title" class="mt-5 text-[36px] leading-[1.05] font-medium tracking-[-0.03em] sm:text-[56px]">{{ $site->rich($benefits['heading'] ?? '') }}</h2>
                 </div>
-                <p class="text-[16px] leading-relaxed text-white/65">Semua sudah termasuk dalam harga sewa — tanpa biaya tersembunyi, tanpa sub-vendor.</p>
+                <p class="text-[16px] leading-relaxed text-white/65">{{ $benefits['description'] ?? '' }}</p>
             </div>
 
             <ul class="relative mt-12 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($benefits as $index => $benefit)
+                @foreach ($benefitItems as $index => $benefit)
                     <li class="group border-t border-white/12 py-7" data-reveal style="--reveal-delay: {{ ($index % 3) * 100 }}ms">
-                        <span class="grid size-12 place-items-center rounded-xl bg-brand transition-transform group-hover:-rotate-6"><x-icon :name="$benefit['icon']" class="size-6" :stroke="1.8" /></span>
-                        <h3 class="mt-5 text-[21px] font-medium">{{ $benefit['title'] }}</h3>
-                        <p class="mt-4 max-w-[340px] text-[15px] leading-relaxed text-white/55">{{ $benefit['text'] }}</p>
+                        <span class="grid size-12 place-items-center rounded-xl bg-brand transition-transform group-hover:-rotate-6"><x-icon :name="$benefit['icon'] ?? 'box'" class="size-6" :stroke="1.8" /></span>
+                        <h3 class="mt-5 text-[21px] font-medium">{{ $benefit['title'] ?? '' }}</h3>
+                        <p class="mt-4 max-w-[340px] text-[15px] leading-relaxed text-white/55">{{ $benefit['text'] ?? '' }}</p>
                     </li>
                 @endforeach
             </ul>

@@ -13,10 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'name',
     'slug',
     'short_description',
-    'description',
-    'icon',
-    'sort_order',
     'is_active',
+    'sort_order',
 ])]
 class ServiceCategory extends Model
 {

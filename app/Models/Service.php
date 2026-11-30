@@ -9,18 +9,34 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Fillable([
     'service_category_id',
-    'name',
     'slug',
-    'excerpt',
+    'name',
+    'short_name',
+    'kicker',
+    'badge',
+    'image',
+    'image_alt',
+    'gallery',
+    'starting_price',
+    'unit',
+    'show_price',
+    'summary',
+    'teaser',
     'description',
+    'tags',
+    'stats',
     'specifications',
+    'price_columns',
+    'price_filters',
+    'addons',
     'is_featured',
     'is_active',
     'sort_order',
+    'meta_title',
+    'meta_description',
 ])]
 class Service extends Model
 {
@@ -35,7 +51,14 @@ class Service extends Model
     protected function casts(): array
     {
         return [
+            'gallery' => 'array',
+            'starting_price' => 'integer',
+            'tags' => 'array',
+            'stats' => 'array',
             'specifications' => 'array',
+            'price_columns' => 'array',
+            'price_filters' => 'array',
+            'addons' => 'array',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
@@ -60,16 +83,6 @@ class Service extends Model
     public function priceItems(): HasMany
     {
         return $this->hasMany(PriceItem::class)->orderBy('sort_order');
-    }
-
-    /**
-     * Get the FAQs associated with the service.
-     *
-     * @return MorphMany<Faq, $this>
-     */
-    public function faqs(): MorphMany
-    {
-        return $this->morphMany(Faq::class, 'faqable')->orderBy('sort_order');
     }
 
     /**

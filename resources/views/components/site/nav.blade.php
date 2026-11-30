@@ -2,11 +2,11 @@
 
 @php
     $links = [
-        ['label' => 'Beranda', 'route' => 'home', 'active' => request()->routeIs('home')],
-        ['label' => 'Layanan & Harga', 'route' => 'services', 'active' => request()->routeIs('services*')],
-        ['label' => 'Tentang Kami', 'route' => 'about', 'active' => request()->routeIs('about')],
+        ['label' => $site->content('global', 'nav.home_label', 'Beranda'), 'route' => 'home', 'active' => request()->routeIs('home')],
+        ['label' => $site->content('global', 'nav.services_label', 'Layanan & Harga'), 'route' => 'services', 'active' => request()->routeIs('services*')],
+        ['label' => $site->content('global', 'nav.about_label', 'Tentang Kami'), 'route' => 'about', 'active' => request()->routeIs('about')],
     ];
-    $whatsappUrl = 'https://wa.me/'.config('site.whatsapp');
+    $whatsappUrl = $site->whatsappUrl();
 @endphp
 
 <header
@@ -48,7 +48,7 @@
                            ])>{{ $link['label'] }}</a>
                     @endforeach
                     <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="group relative z-10 inline-flex items-center gap-1 rounded-full bg-brand px-[18px] py-2 text-white transition-colors hover:bg-brand-600">
-                        Kontak
+                        {{ $site->content('global', 'nav.contact_label', 'Kontak') }}
                         <x-icon name="arrow-up-right" class="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </a>
                 </div>
@@ -84,7 +84,7 @@
                    data-menu-item
                    style="transition-delay: {{ count($links) * 45 }}ms"
                    class="mt-2 flex translate-y-2 items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-3.5 text-lg font-medium text-white opacity-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-brand-600">
-                    Kontak via WhatsApp <x-icon name="arrow-up-right" />
+                    {{ $site->content('global', 'nav.mobile_contact_label', 'Kontak via WhatsApp') }} <x-icon name="arrow-up-right" />
                 </a>
             </div>
         </div>

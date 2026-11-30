@@ -18,6 +18,8 @@ class PriceItemFactory extends Factory
      */
     public function definition(): array
     {
+        $daily = fake()->numberBetween(1500, 35000) * 1000;
+
         return [
             'service_id' => Service::factory(),
             'label' => fake()->randomElement([
@@ -28,10 +30,19 @@ class PriceItemFactory extends Factory
                 'Paket Sound 10.000 W',
                 'Paket Lighting Konser',
             ]),
-            'price' => fake()->numberBetween(500, 25000) * 1000,
-            'unit' => fake()->randomElement(['/hari', '/unit', '/show', '/m²']),
-            'price_note' => 'Termasuk pasang & bongkar, belum termasuk ongkir luar kota',
-            'is_negotiable' => fake()->boolean(20),
+            'area' => fake()->randomElement(['25 m²', '100 m²', '200 m²', '600 m²']),
+            'capacity' => fake()->randomElement([
+                '± 200 orang · Gathering & acara kecil',
+                '± 400 orang · Resepsi & acara kampus',
+                '± 1.200 orang · Konser, expo & wisuda',
+            ]),
+            'group' => fake()->randomElement(['small', 'medium', 'festival']),
+            'price' => $daily,
+            'package_price' => (int) round($daily * 2.5),
+            'unit' => '/hari',
+            'price_note' => null,
+            'is_popular' => false,
+            'is_negotiable' => false,
             'sort_order' => 0,
         ];
     }

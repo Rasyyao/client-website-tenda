@@ -21,13 +21,11 @@ class ServiceCategoryFactory extends Factory
         $baseName = fake()->randomElement([
             'Tenda Roder',
             'Tenda Sarnafil',
-            'Tenda Dekorasi',
             'Sound System',
             'Lighting Panggung',
             'Stage & Rigging',
-            'LED Videotron',
-            'Genset Silent',
-            'Barikade Event',
+            'LED Screen',
+            'Power & Barikade',
         ]);
         $name = $baseName.' '.fake()->unique()->numberBetween(1, 9999);
 
@@ -35,10 +33,8 @@ class ServiceCategoryFactory extends Factory
             'name' => $name,
             'slug' => Str::slug($name),
             'short_description' => 'Perlengkapan sewa profesional untuk konser, pameran, dan acara outdoor.',
-            'description' => '<p>Layanan sewa '.$baseName.' berkualitas dengan tim teknisi berpengalaman di Tangerang dan Purwokerto.</p>',
-            'icon' => 'heroicon-o-squares-2x2',
-            'sort_order' => 0,
             'is_active' => true,
+            'sort_order' => 0,
         ];
     }
 }

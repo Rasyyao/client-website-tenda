@@ -1,0 +1,76 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+@font-face {
+    font-family: 'Satoshi';
+    src: url('../../../fonts/Satoshi-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Satoshi';
+    src: url('../../../fonts/Satoshi-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Satoshi';
+    src: url('../../../fonts/Satoshi-Bold.woff2') format('woff2');
+    font-weight: 600 700;
+    font-display: swap;
+}
+
+/* Brand surfaces: warm cream canvas in light mode, ink in dark mode (matches the public site). */
+.fi-body {
+    background-color: #faf9f6;
+}
+
+.dark .fi-body {
+    background-color: #111214;
+}
+
+.dark .fi-sidebar,
+.dark .fi-topbar > nav {
+    background-color: #161719;
+}
+
+.fi-sidebar-item-btn,
+.fi-btn,
+.fi-input-wrp,
+.fi-dropdown-panel {
+    border-radius: 0.875rem;
+}
+
+.fi-section,
+.fi-wi-stats-overview-stat,
+.fi-ta-ctn {
+    border-radius: 1.25rem;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: color-mix(in oklab, var(--primary-500) 12%, transparent);
+}
+
+.fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+    color: var(--primary-600);
+}
+
+.dark .fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.dark .fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+    color: var(--primary-400);
+}
+
+.fi-sidebar-group-label {
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+}
+
+.fi-header-heading {
+    letter-spacing: -0.02em;
+}

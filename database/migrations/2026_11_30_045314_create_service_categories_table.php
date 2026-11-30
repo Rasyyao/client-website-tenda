@@ -15,11 +15,9 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('slug')->unique();
-            $table->string('short_description')->nullable();
-            $table->longText('description')->nullable();
-            $table->string('icon')->nullable();
-            $table->unsignedInteger('sort_order')->default(0);
+            $table->text('short_description')->nullable();
             $table->boolean('is_active')->default(true);
+            $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
 
             $table->index(['is_active', 'sort_order']);

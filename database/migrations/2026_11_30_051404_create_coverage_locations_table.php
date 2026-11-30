@@ -11,13 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('faqs', function (Blueprint $table): void {
+        Schema::create('coverage_locations', function (Blueprint $table): void {
             $table->id();
-            $table->string('question');
-            $table->longText('answer');
-            $table->nullableMorphs('faqable');
-            $table->unsignedInteger('sort_order')->default(0);
+            $table->string('name');
+            $table->string('zone', 50);
+            $table->boolean('is_hub')->default(false);
+            $table->decimal('pin_x', 7, 2);
+            $table->decimal('pin_y', 7, 2);
+            $table->string('label_position', 10)->default('above');
             $table->boolean('is_active')->default(true);
+            $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
 
             $table->index(['is_active', 'sort_order']);
@@ -29,6 +32,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('faqs');
+        Schema::dropIfExists('coverage_locations');
     }
 };

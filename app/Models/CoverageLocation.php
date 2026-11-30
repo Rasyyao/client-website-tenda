@@ -2,24 +2,25 @@
 
 namespace App\Models;
 
-use Database\Factories\FaqFactory;
+use Database\Factories\CoverageLocationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 #[Fillable([
-    'question',
-    'answer',
-    'faqable_type',
-    'faqable_id',
-    'sort_order',
+    'name',
+    'zone',
+    'is_hub',
+    'pin_x',
+    'pin_y',
+    'label_position',
     'is_active',
+    'sort_order',
 ])]
-class Faq extends Model
+class CoverageLocation extends Model
 {
-    /** @use HasFactory<FaqFactory> */
+    /** @use HasFactory<CoverageLocationFactory> */
     use HasFactory;
 
     /**
@@ -30,26 +31,19 @@ class Faq extends Model
     protected function casts(): array
     {
         return [
+            'is_hub' => 'boolean',
+            'pin_x' => 'float',
+            'pin_y' => 'float',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];
     }
 
     /**
-     * Get the parent faqable model (global when null).
+     * Scope a query to only include active coverage locations.
      *
-     * @return MorphTo<Model, $this>
-     */
-    public function faqable(): MorphTo
-    {
-        return $this->morphTo();
-    }
-
-    /**
-     * Scope a query to only include active FAQs.
-     *
-     * @param  Builder<Faq>  $query
-     * @return Builder<Faq>
+     * @param  Builder<CoverageLocation>  $query
+     * @return Builder<CoverageLocation>
      */
     public function scopeActive(Builder $query): Builder
     {

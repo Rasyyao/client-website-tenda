@@ -33,17 +33,38 @@ class ServiceFactory extends Factory
 
         return [
             'service_category_id' => ServiceCategory::factory(),
-            'name' => $name,
             'slug' => Str::slug($name),
-            'excerpt' => 'Paket sewa lengkap termasuk pengantaran, pemasangan, dan pembongkaran oleh kru bersertifikat.',
-            'description' => '<p>'.$baseName.' siap mendukung konser musik, festival, pameran expo, acara korporat, hingga resepsi outdoor.</p>',
+            'name' => $name,
+            'short_name' => $baseName,
+            'kicker' => 'Layanan — '.$baseName,
+            'badge' => null,
+            'image' => 'uploads/stage-blue.jpg',
+            'image_alt' => $baseName.' untuk konser dan acara outdoor',
+            'gallery' => ['uploads/stage-blue.jpg'],
+            'starting_price' => 85000,
+            'unit' => 'm²',
+            'show_price' => 'Rp 85rb / m²',
+            'summary' => 'termasuk pasang & bongkar oleh kru sendiri',
+            'teaser' => 'Paket sewa '.$baseName.' untuk konser, festival, pameran, dan acara korporat.',
+            'description' => $baseName.' siap mendukung konser musik, festival, pameran expo, acara korporat, hingga resepsi outdoor.',
+            'tags' => ['Unit Milik Sendiri', 'Kru Bersertifikat', 'Tangerang & Purwokerto'],
+            'stats' => ['100+ acara', 'Stok siap kirim', 'Tangerang & Purwokerto'],
             'specifications' => [
                 ['label' => 'Rangka', 'value' => 'Aluminium 6061 standar event'],
-                ['label' => 'Waktu Pasang', 'value' => '1 hari sebelum acara'],
+                ['label' => 'Waktu pasang', 'value' => '1 hari'],
             ],
+            'price_columns' => ['Tipe & Ukuran', 'Luas', 'Kapasitas & Kegunaan'],
+            'price_filters' => [
+                ['key' => 'all', 'label' => 'Semua ukuran'],
+                ['key' => 'small', 'label' => 'Acara Kecil'],
+                ['key' => 'festival', 'label' => 'Konser & Festival'],
+            ],
+            'addons' => [],
             'is_featured' => false,
             'is_active' => true,
             'sort_order' => 0,
+            'meta_title' => null,
+            'meta_description' => null,
         ];
     }
 

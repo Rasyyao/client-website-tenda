@@ -2,23 +2,24 @@
 
 namespace App\Models;
 
-use Database\Factories\TestimonialFactory;
+use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 #[Fillable([
-    'name',
-    'role_or_event',
-    'quote',
-    'rating',
+    'title',
+    'meta',
+    'year',
+    'image',
+    'image_alt',
     'is_active',
     'sort_order',
 ])]
-class Testimonial extends Model
+class Project extends Model
 {
-    /** @use HasFactory<TestimonialFactory> */
+    /** @use HasFactory<ProjectFactory> */
     use HasFactory;
 
     /**
@@ -29,17 +30,17 @@ class Testimonial extends Model
     protected function casts(): array
     {
         return [
-            'rating' => 'integer',
+            'year' => 'integer',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];
     }
 
     /**
-     * Scope a query to only include active testimonials.
+     * Scope a query to only include active projects.
      *
-     * @param  Builder<Testimonial>  $query
-     * @return Builder<Testimonial>
+     * @param  Builder<Project>  $query
+     * @return Builder<Project>
      */
     public function scopeActive(Builder $query): Builder
     {

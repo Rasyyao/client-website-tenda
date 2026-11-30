@@ -20,31 +20,19 @@ class PageFactory extends Factory
     {
         $baseTitle = fake()->randomElement([
             'Beranda Utama',
+            'Layanan & Harga',
             'Tentang Kami',
-            'Syarat & Ketentuan Sewa',
-            'Area Layanan Jabodetabek & Banyumas',
-            'Panduan Pemesanan Tenda Event',
+            'Detail Layanan',
+            'Pengaturan Global',
         ]);
         $title = $baseTitle.' '.fake()->unique()->numberBetween(1, 9999);
 
         return [
-            'title' => $title,
             'slug' => Str::slug($title),
-            'blocks' => [],
-            'status' => 'draft',
-            'published_at' => null,
-            'sort_order' => 0,
+            'title' => $title,
+            'content' => [],
+            'meta_title' => $title,
+            'meta_description' => 'Informasi resmi Pratama Jaya Tenda untuk sewa tenda dan perlengkapan acara.',
         ];
-    }
-
-    /**
-     * Indicate that the page is published.
-     */
-    public function published(): static
-    {
-        return $this->state(fn (array $attributes): array => [
-            'status' => 'published',
-            'published_at' => now()->subDay(),
-        ]);
     }
 }
