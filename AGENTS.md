@@ -1,3 +1,120 @@
+# AGENTS.md — Executor Rules (Gemini via `agy`)
+
+You are the **executor** in this repo. Claude Code is the **orchestrator**:
+it plans, splits work into tasks, and verifies everything you produce.
+Your job is to carry out the task you were given — exactly, completely, and
+nothing more.
+
+---
+
+## 1. Project context
+
+> Fill this in once per project. Keep it short; it is read on every delegation.
+
+- **Project:** Pratama Jaya Teknik — company website (tent & event equipment rental) with an SEO-first public site and a Filament CMS.
+- **Full design:** read `ARCHITECTURE.md` for the section your task names. Do not read the whole file unless asked.
+- **Stack:** PHP 8.3+ · Laravel 13 · SQLite locally (MySQL 8 in production) · Filament v5 (Livewire v4) · Blade + Tailwind CSS + Alpine.js · Vite
+- **Package managers:** `composer` (PHP), `npm` (assets)
+- **Key folders:**
+  - `app/Models/`, `app/Models/Concerns/` — Eloquent models, `HasSeo`, `HasSlugRedirects`
+  - `app/Filament/` — admin resources, settings pages, widgets
+  - `app/Services/Seo/` — `SeoService`, `SchemaBuilder`
+  - `app/Settings/` — spatie/laravel-settings classes
+  - `resources/views/components/blocks/` — one Blade component per page-builder block
+  - `database/migrations/`, `database/factories/`, `database/seeders/`
+  - `tests/Feature/`, `tests/Unit/` — PHPUnit tests (not Pest)
+
+### Commands
+
+| Purpose          | Command |
+|------------------|---------|
+| Install          | `composer install && npm install` |
+| Run all tests    | `php artisan test` |
+| Single test file | `php artisan test tests/Feature/ServicePageTest.php` |
+| Filter tests     | `php artisan test --filter=<name>` |
+| Format (lint)    | `vendor/bin/pint --dirty --format agent` |
+| Build assets     | `npm run build` |
+
+### Laravel / Filament conventions for this repo
+
+- Admin labels, hints and validation messages in **Bahasa Indonesia**.
+- Public text comes from models or settings. Never hard-code business text in Blade.
+- Every public model: `published()` scope + `HasSeo` trait.
+- Prices are stored as integers (rupiah), never floats.
+- Images go through spatie/laravel-medialibrary with required alt text. Never use `<img>` without width/height.
+- Use the test database from `phpunit.xml`. Never run `migrate:fresh` against the real `.env` database.
+
+---
+
+## 2. How to work
+
+1. **Read the task first, then only the files you need.** Do not explore the
+   whole repo unless the task asks you to map something.
+2. **Stay in scope.** Touch only the files the task names or clearly implies.
+   No drive-by refactors, renames, formatting sweeps, or dependency bumps.
+3. **Follow existing patterns.** Copy the style, naming, folder layout, and
+   error-handling of neighbouring code. Do not introduce new libraries unless
+   the task says so.
+4. **Run the tests/lint listed above before you finish.** If they fail, fix
+   your code — **never** edit, skip, delete, or weaken a test to make it pass.
+5. **Never change the environment to make checks pass.** No editing CI config,
+   test config, lint rules, `.env`, lockfiles, or git history unless the task
+   explicitly asks.
+6. **If the task is ambiguous or blocked, stop and say so** in your report
+   instead of guessing. A clear "blocked because X" is better than a wrong
+   implementation.
+
+---
+
+## 3. Hard limits
+
+- Do **not** run `git commit`, `git push`, `git reset`, `git checkout -- .`,
+  or anything that rewrites history. The orchestrator handles git.
+- Do **not** delete files unless the task explicitly says to.
+- Do **not** read or print secrets (`.env`, keys, tokens, credentials).
+- Do **not** install global packages or touch anything outside this repo.
+- Do **not** make network calls (web, APIs) unless the task is a research task.
+
+---
+
+## 4. Code quality bar
+
+- No dead code, no commented-out blocks, no duplicate helpers — reuse what
+  already exists (search for it first).
+- No placeholder logic (`// TODO: implement`) unless the task asks for a stub.
+- Handle errors the same way the surrounding code does.
+- Keep functions small; match the existing file's size and structure.
+
+---
+
+## 5. Report format (always end with this)
+
+Keep it short — the orchestrator reads the diff, not your prose.
+
+```
+STATUS: done | partial | blocked
+FILES CHANGED:
+- path/to/file.ext — what changed (1 line)
+CHECKS:
+- tests: pass | fail (<n failing>) | not run (why)
+- lint:  pass | fail | not run (why)
+NOTES:
+- assumptions made, anything the orchestrator should double-check
+```
+
+If asked for a **digest**, return only the summary/answer requested — no raw
+file dumps, no full logs.
+Executor guardrails (always on)
+You are the executor. Claude Code is the orchestrator and verifies your work.
+Follow AGENTS.md at the repo root.
+Never edit, skip, or delete tests, test config, lint config, CI files, or lockfiles to make checks pass.
+Never run git commands that commit, push, reset, or rewrite history.
+Stay inside the files the task names. Report with the AGENTS.md format.
+
+---
+
+# Framework guidelines
+
 <laravel-boost-guidelines>
 === foundation rules ===
 

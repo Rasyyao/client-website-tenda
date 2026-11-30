@@ -423,7 +423,17 @@ function initReveal() {
         { threshold: 0.15, rootMargin: '0px 0px -40px 0px' },
     );
 
-    document.querySelectorAll('[data-reveal], [data-steps], [data-count-to]').forEach((element) => observer.observe(element));
+    document.querySelectorAll('[data-reveal], [data-steps], [data-count-to]').forEach((element) => {
+        // Anything already on screen at load is revealed right away instead of waiting on the observer.
+        const rect = element.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+            requestAnimationFrame(() => element.classList.add('is-visible'));
+            if (element.matches('[data-count-to]')) countUp(element);
+            element.querySelectorAll('[data-count-to]').forEach(countUp);
+            return;
+        }
+        observer.observe(element);
+    });
 }
 
 /* ---------------------------------------------------------------------------
@@ -473,7 +483,8 @@ function initHorizontalScroll() {
             track.style.transform = `translate3d(${-offset}px, 0, 0)`;
 
             const minimumScale = Math.min(viewport.clientWidth / track.scrollWidth, 1);
-            progressBar.style.transform = `scaleX(${minimumScale + (1 - minimumScale) * progress})`;
+            // Tailwind v4 `scale-x-*` uses the CSS `scale` property, so drive that (not `transform`) to avoid compounding.
+            progressBar.style.scale = `${minimumScale + (1 - minimumScale) * progress} 1`;
 
             const visibleEdge = offset + viewport.clientWidth;
             const visibleCount = items.filter((item) => item.offsetLeft + item.offsetWidth * 0.5 <= visibleEdge).length;

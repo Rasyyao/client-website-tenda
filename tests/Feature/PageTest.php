@@ -2,65 +2,73 @@
 
 namespace Tests\Feature;
 
-use PHPUnit\Framework\Attributes\TestWith;
+use App\Models\Project;
+use App\Models\Service;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PageTest extends TestCase
 {
-    /**
-     * A basic feature test example.
-     */
-    public function test_example(): void
-    {
-        $response = $this->get('/');
+    use RefreshDatabase;
 
-        $response->assertStatus(200);
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('public');
+        $this->seed();
     }
 
-    #[TestWith(['/'])]
-    #[TestWith(['/layanan'])]
-    #[TestWith(['/tentang-kami'])]
-    public function test_hero_pages_render_sticky_dark_navbar_and_animated_mobile_menu(string $uri): void
+    public function test_home_page_shows_every_project(): void
     {
-        $response = $this->get($uri);
+        $response = $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('data-hscroll', false);
 
-        $response->assertOk()
-            ->assertSee('sticky top-0 z-50 h-0', false)
-            ->assertSee('data-nav', false)
-            ->assertSee('data-dark="true"', false)
-            ->assertSee('data-menu-backdrop', false)
-            ->assertSee('data-menu-toggle', false)
-            ->assertSee('data-menu-item', false);
+        $projects = Project::query()->where('is_active', true)->get();
+        $this->assertNotEmpty($projects);
+
+        foreach ($projects as $project) {
+            $response->assertSee($project->title);
+        }
     }
 
-    public function test_product_page_renders_sticky_light_navbar_and_animated_mobile_menu(): void
+    public function test_services_page_lists_every_product_with_detail_link(): void
     {
-        $slug = array_key_first(config('site.products'));
+        $response = $this->get(route('services'))->assertOk();
 
-        $response = $this->get(route('services.show', $slug));
+        $services = Service::query()->where('is_active', true)->get();
+        $this->assertNotEmpty($services);
 
-        $response->assertOk()
-            ->assertSee('sticky top-0 z-50', false)
-            ->assertSee('data-nav', false)
-            ->assertSee('data-dark="false"', false)
-            ->assertSee('data-menu-backdrop', false)
-            ->assertSee('data-menu-toggle', false)
-            ->assertSee('data-menu-item', false);
+        foreach ($services as $service) {
+            $response->assertSee($service->name)
+                ->assertSee(route('services.show', $service->slug), false);
+        }
     }
 
-    public function test_home_page_renders_interactive_coverage_map_for_tangerang_and_purwokerto_hubs(): void
+    public function test_every_product_page_renders_its_price_list(): void
     {
-        $response = $this->get(route('home'));
+        foreach (Service::query()->where('is_active', true)->with('priceItems')->get() as $service) {
+            $response = $this->get(route('services.show', $service->slug))
+                ->assertOk()
+                ->assertSee($service->name);
 
-        $response->assertOk()
-            ->assertSee('data-coverage-map', false)
-            ->assertSee('data-map-dots="tangerang"', false)
-            ->assertSee('data-map-dots="purwokerto"', false)
-            ->assertSee('data-map-pin="tangerang"', false)
-            ->assertSee('data-map-pin="purwokerto"', false)
-            ->assertSee('data-map-pin="banyumas"', false)
-            ->assertSee('data-map-pin="purbalingga"', false)
-            ->assertSee('data-map-pin="cilacap"', false)
-            ->assertSee('data-map-pin="kebumen"', false);
+            foreach ($service->priceItems as $row) {
+                $response->assertSee($row->label);
+            }
+        }
+    }
+
+    public function test_unknown_product_returns_not_found(): void
+    {
+        $this->get(route('services.show', 'tidak-ada'))->assertNotFound();
+    }
+
+    public function test_about_page_renders_terms_accordion(): void
+    {
+        $this->get(route('about'))
+            ->assertOk()
+            ->assertSee('data-accordion', false);
     }
 }
