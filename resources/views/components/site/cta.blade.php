@@ -39,10 +39,10 @@
             <div class="relative mx-auto h-[360px] w-full max-w-[480px] sm:h-[440px]">
                 <x-icon name="sparkle" class="absolute top-0 -left-12 hidden size-7 text-white lg:block" />
                 <figure class="absolute top-[4%] left-[2%] w-[58%] -rotate-[5deg] rounded-[22px] bg-white p-[6px] shadow-2xl shadow-black/25 transition-transform duration-500 hover:-rotate-[2deg]">
-                    <img src="{{ $site->image($cta['primary_image'] ?? null) }}" alt="{{ $cta['primary_image_alt'] ?? '' }}" width="600" height="800" class="aspect-[3/4] w-full rounded-[18px] object-cover" loading="lazy">
+                    <x-site.image :path="$cta['primary_image'] ?? null" alt="{{ $cta['primary_image_alt'] ?? '' }}" width="600" height="800" class="aspect-[3/4] w-full rounded-[18px] object-cover" loading="lazy" sizes="280px" />
                 </figure>
                 <figure class="absolute top-[22%] right-0 w-[56%] rotate-[4deg] rounded-[22px] bg-white p-[6px] shadow-2xl shadow-black/30 transition-transform duration-500 hover:rotate-[1deg]">
-                    <img src="{{ $site->image($cta['secondary_image'] ?? null) }}" alt="{{ $cta['secondary_image_alt'] ?? '' }}" width="600" height="800" class="aspect-[3/4] w-full rounded-[18px] object-cover" loading="lazy">
+                    <x-site.image :path="$cta['secondary_image'] ?? null" alt="{{ $cta['secondary_image_alt'] ?? '' }}" width="600" height="800" class="aspect-[3/4] w-full rounded-[18px] object-cover" loading="lazy" sizes="280px" />
                 </figure>
                 <div class="absolute bottom-[2%] left-[-2%] grid size-[120px] -rotate-[8deg] place-items-center rounded-full bg-ink text-center sm:left-[-6%]">
                     <div>

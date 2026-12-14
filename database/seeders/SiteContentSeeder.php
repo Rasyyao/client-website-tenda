@@ -55,6 +55,9 @@ class SiteContentSeeder extends Seeder
                 'email' => 'halo@pratamajayatenda.id',
                 'address' => 'Pusat Tangerang & Cabang Purwokerto (Banyumas)',
                 'hours' => 'Sen—Sab · 08.00—20.00',
+                'opening_days' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+                'opens_at' => '08:00',
+                'closes_at' => '20:00',
                 'whatsapp_message_consult' => 'Halo Pratama Jaya, saya ingin konsultasi sewa tenda & perlengkapan untuk acara saya.',
                 'whatsapp_message_quote' => 'Halo Pratama Jaya, saya ingin minta penawaran untuk acara saya.',
             ],
@@ -175,6 +178,7 @@ class SiteContentSeeder extends Seeder
                         'starting_prefix' => 'Mulai',
                         'whatsapp_cta_label' => 'Tanya via WhatsApp',
                         'detail_cta_label' => 'Lihat spesifikasi',
+                        'price_list_heading' => 'Daftar harga semua layanan',
                     ],
                     'flow' => [
                         'eyebrow' => 'Alur pemesanan',

@@ -10,7 +10,7 @@
     $benefitItems = $benefits['items'] ?? [];
 @endphp
 
-<x-layout page-slug="services" :image="$hero['image'] ?? null" :image-alt="$hero['image_alt'] ?? null" :breadcrumbs="[$site->content('global', 'nav.services_label', 'Layanan & Harga') => route('services')]">
+<x-layout page-slug="services" :image="$hero['image'] ?? null" :image-alt="$hero['image_alt'] ?? null" :breadcrumbs="[$site->content('global', 'nav.services_label', 'Layanan & Harga') => route('services')]" :schema="[app(\App\Services\StructuredData::class)->serviceList($services, $site->content('global', 'nav.services_label', 'Layanan & Harga'))]">
     <x-site.page-hero
         :image="$hero['image'] ?? ''"
         :image-alt="$hero['image_alt'] ?? ''"
@@ -60,7 +60,7 @@
                             data-kicker="{{ $service->kicker }}" data-name="{{ $service->name }}" data-price="Rp {{ number_format((int) $service->starting_price, 0, ',', '.') }}"
                             data-unit="/ {{ $service->unit }} · {{ $service->summary }}" data-url="{{ route('services.show', $service->slug) }}">
                             <button type="button" class="group relative block h-[380px] w-full overflow-hidden rounded-[28px] bg-ink text-left shadow-[0_30px_60px_-25px_rgba(17,18,20,0.5)] sm:h-[530px]" data-carousel-select="{{ $index }}" aria-label="Tampilkan {{ $service->name }}">
-                                <img src="{{ $site->image($service->image) }}" alt="{{ $service->image_alt ?: $service->name }}" width="820" height="1060" class="size-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy">
+                                <x-site.image :path="$service->image" alt="{{ $service->image_alt ?: $service->name }}" width="820" height="1060" class="size-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" sizes="(min-width: 640px) 410px, 280px" />
                                 <span class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></span>
                                 <span class="absolute top-5 left-5 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-ink" data-active-only>{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }} / {{ str_pad((string) $services->count(), 2, '0', STR_PAD_LEFT) }}</span>
                                 @if (filled($service->badge))
@@ -98,6 +98,27 @@
                         </div>
                         <button type="button" data-carousel-next class="grid size-11 place-items-center rounded-full bg-ink text-white md:hidden" aria-label="Berikutnya"><x-icon name="arrow-right" /></button>
                     </div>
+                </div>
+            @endif
+
+            @if ($services->isNotEmpty())
+                <div class="mx-auto mt-20 max-w-[1600px] px-4 sm:px-6 lg:px-10" data-reveal>
+                    <h3 class="text-[13px] font-bold tracking-[0.18em] text-muted/80 uppercase">{{ $catalog['price_list_heading'] ?? 'Daftar harga semua layanan' }}</h3>
+                    <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        @foreach ($services as $listedService)
+                            <li>
+                                <a href="{{ route('services.show', $listedService->slug) }}" data-track="service" class="group flex h-full items-center justify-between gap-4 rounded-2xl border border-line bg-white px-5 py-4 transition-colors hover:border-ink">
+                                    <span>
+                                        <span class="block font-bold">{{ $listedService->name }}</span>
+                                        @if ($listedService->starting_price)
+                                            <span class="mt-0.5 block text-sm text-muted">{{ $catalog['starting_prefix'] ?? 'Mulai' }} Rp {{ number_format((int) $listedService->starting_price, 0, ',', '.') }} / {{ $listedService->unit }}</span>
+                                        @endif
+                                    </span>
+                                    <x-icon name="arrow-up-right" class="shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand" />
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
                 </div>
             @endif
         </section>

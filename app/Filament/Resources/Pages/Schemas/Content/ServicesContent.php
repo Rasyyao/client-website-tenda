@@ -165,6 +165,12 @@ class ServicesContent
                             ->maxLength(100)
                             ->columnSpanFull()
                             ->helperText('Teks tombol garis tepi di sebelah tombol WhatsApp menuju halaman detail layanan.'),
+                        TextInput::make('content.catalog.price_list_heading')
+                            ->label('Judul Daftar Harga Ringkas')
+                            ->placeholder('Daftar harga semua layanan')
+                            ->maxLength(100)
+                            ->columnSpanFull()
+                            ->helperText('Judul daftar tautan semua layanan beserta harga mulai, tepat di bawah katalog.'),
                     ]),
             ]);
     }

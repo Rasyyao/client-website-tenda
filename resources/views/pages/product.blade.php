@@ -51,12 +51,12 @@
 
     {{-- ============================== PRODUCT HERO ============================== --}}
     <section class="mx-auto mt-6 grid max-w-[1600px] gap-10 px-4 pb-24 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:px-10" data-gallery>
-        <div data-reveal>
+        <div data-reveal="hero">
             <div class="relative aspect-[700/540] overflow-hidden rounded-[28px] bg-ink">
                 @foreach ($gallery as $index => $photo)
-                    <img src="{{ $site->image($photo) }}" alt="{{ $service->image_alt ?: $service->name }} — {{ $detail['gallery_photo_suffix'] ?? 'foto' }} {{ $index + 1 }}" width="1400" height="1080" data-gallery-image
-                        @class(['absolute inset-0 size-full object-cover transition-opacity duration-500', 'opacity-0' => $index !== 0])
-                        @if ($index > 0) loading="lazy" @endif>
+                    <x-site.image :path="$photo" alt="{{ $service->image_alt ?: $service->name }} — {{ $detail['gallery_photo_suffix'] ?? 'foto' }} {{ $index + 1 }}" width="1400" height="1080" data-gallery-image
+                        :class="\Illuminate\Support\Arr::toCssClasses(['absolute inset-0 size-full object-cover transition-opacity duration-500', 'opacity-0' => $index !== 0])"
+                        :loading="$index > 0 ? 'lazy' : null" :fetchpriority="$index === 0 ? 'high' : null" sizes="(min-width: 1024px) 55vw, 100vw" />
                 @endforeach
                 <span class="absolute top-5 left-5 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold"><span data-gallery-current>1</span> / {{ $gallery->count() }} {{ $detail['gallery_photo_suffix'] ?? 'foto' }}</span>
                 <button type="button" class="group absolute bottom-5 left-5 inline-flex items-center gap-3 rounded-full border border-white/25 bg-white/15 py-2 pr-5 pl-2 text-[15px] font-medium text-white backdrop-blur-md transition-colors hover:bg-white/25">
@@ -68,7 +68,7 @@
                 @foreach ($gallery->take(4) as $index => $photo)
                     <button type="button" data-gallery-thumb="{{ $index }}" aria-label="Lihat foto {{ $index + 1 }}" aria-current="{{ $index === 0 ? 'true' : 'false' }}"
                         class="relative aspect-[163/112] overflow-hidden rounded-2xl ring-brand ring-offset-2 transition aria-current:ring-[3px] sm:rounded-[18px]">
-                        <img src="{{ $site->image($photo) }}" alt="{{ $service->image_alt ?: $service->name }} — {{ $detail['gallery_photo_suffix'] ?? 'foto' }} {{ $index + 1 }}" width="326" height="224" class="size-full object-cover transition-transform duration-500 hover:scale-110" loading="lazy">
+                        <x-site.image :path="$photo" alt="{{ $service->image_alt ?: $service->name }} — {{ $detail['gallery_photo_suffix'] ?? 'foto' }} {{ $index + 1 }}" width="326" height="224" class="size-full object-cover transition-transform duration-500 hover:scale-110" loading="lazy" sizes="(min-width: 640px) 170px, 25vw" />
                         @if ($index === 3 && $extraPhotos > 0)
                             <span class="absolute inset-0 grid place-items-center bg-black/45 text-lg font-medium text-white" data-gallery-more>+{{ $extraPhotos }} {{ $detail['gallery_photo_suffix'] ?? 'foto' }}</span>
                         @endif
@@ -77,7 +77,7 @@
             </div>
         </div>
 
-        <div data-reveal style="--reveal-delay:120ms">
+        <div data-reveal="hero" style="--reveal-delay:120ms">
             <div class="flex flex-wrap items-center gap-3 pt-2">
                 <x-site.eyebrow>{{ $service->kicker }}</x-site.eyebrow>
                 @if (filled($service->badge))

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Service;
+use App\Services\ResponsiveImages;
 use App\Services\SiteContent;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -16,6 +17,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SiteContent::class);
+        $this->app->singleton(ResponsiveImages::class);
     }
 
     /**
@@ -33,7 +35,6 @@ class AppServiceProvider extends ServiceProvider
                 Service::query()
                     ->active()
                     ->orderBy('sort_order')
-                    ->limit(4)
                     ->get(['slug', 'short_name', 'name']),
             );
         });

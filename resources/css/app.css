@@ -139,6 +139,22 @@
         transform: none;
     }
 
+    /* Above-the-fold blocks stay visible from the first paint and only slide in,
+       so the headline and hero image never wait on JavaScript (keeps LCP fast). */
+    [data-reveal='hero'] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+        animation: hero-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: var(--reveal-delay, 0ms);
+    }
+
+    @keyframes hero-rise {
+        from {
+            transform: translateY(28px);
+        }
+    }
+
     .no-scrollbar {
         scrollbar-width: none;
     }

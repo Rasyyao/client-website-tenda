@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Page;
 use App\Models\Service;
+use App\Services\SiteContent;
 use Illuminate\Http\Response;
 
 class SeoController extends Controller
@@ -11,10 +12,18 @@ class SeoController extends Controller
     /**
      * XML sitemap of every public, indexable URL.
      */
-    public function sitemap(): Response
+    public function sitemap(SiteContent $site): Response
     {
         $pageUpdates = Page::query()->pluck('updated_at', 'slug');
         $globalUpdatedAt = $pageUpdates->get('global');
+
+        $imageUrls = static fn (mixed ...$paths): array => collect($paths)
+            ->flatten()
+            ->filter(static fn (mixed $path): bool => is_string($path) && trim($path) !== '')
+            ->map(static fn (string $path): string => url((string) $site->image($path)))
+            ->unique()
+            ->values()
+            ->all();
 
         $latest = static fn (mixed ...$dates): ?string => collect($dates)
             ->filter()
@@ -22,7 +31,7 @@ class SeoController extends Controller
             ?->toAtomString();
 
         $urls = [
-            ['loc' => route('home'), 'lastmod' => $latest($pageUpdates->get('home'), $globalUpdatedAt), 'priority' => '1.0'],
+            ['loc' => route('home'), 'lastmod' => $latest($pageUpdates->get('home'), $globalUpdatedAt), 'priority' => '1.0', 'images' => $imageUrls($site->content('home', 'hero.background_image'))],
             ['loc' => route('services'), 'lastmod' => $latest($pageUpdates->get('services'), $globalUpdatedAt), 'priority' => '0.9'],
             ['loc' => route('about'), 'lastmod' => $latest($pageUpdates->get('about'), $globalUpdatedAt), 'priority' => '0.6'],
         ];
@@ -30,12 +39,13 @@ class SeoController extends Controller
         Service::query()
             ->active()
             ->orderBy('sort_order')
-            ->get(['slug', 'updated_at'])
-            ->each(function (Service $service) use (&$urls, $latest, $pageUpdates): void {
+            ->get(['slug', 'image', 'gallery', 'updated_at'])
+            ->each(function (Service $service) use (&$urls, $latest, $pageUpdates, $imageUrls): void {
                 $urls[] = [
                     'loc' => route('services.show', $service->slug),
                     'lastmod' => $latest($service->updated_at, $pageUpdates->get('service-detail')),
                     'priority' => '0.8',
+                    'images' => $imageUrls($service->image, $service->gallery ?? []),
                 ];
             });
 

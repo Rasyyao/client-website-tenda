@@ -18,7 +18,7 @@
 
             <div class="grid grid-cols-2 gap-10 sm:grid-cols-[180px_200px_auto] lg:gap-10">
                 <div>
-                    <h2 class="text-[13px] font-bold tracking-[0.18em] text-brand uppercase">{{ $site->content('global', 'footer.pages_heading', 'Halaman') }}</h2>
+                    <p class="text-[13px] font-bold tracking-[0.18em] text-brand uppercase">{{ $site->content('global', 'footer.pages_heading', 'Halaman') }}</p>
                     <ul class="mt-5 space-y-3 text-base">
                         <li><a href="{{ route('home') }}" class="hover:text-brand">{{ $site->content('global', 'nav.home_label', 'Beranda') }}</a></li>
                         <li><a href="{{ route('services') }}" class="hover:text-brand">{{ $site->content('global', 'nav.services_label', 'Layanan & Harga') }}</a></li>
@@ -26,7 +26,7 @@
                     </ul>
                 </div>
                 <div>
-                    <h2 class="text-[13px] font-bold tracking-[0.18em] text-brand uppercase">{{ $site->content('global', 'footer.services_heading', 'Layanan') }}</h2>
+                    <p class="text-[13px] font-bold tracking-[0.18em] text-brand uppercase">{{ $site->content('global', 'footer.services_heading', 'Layanan') }}</p>
                     <ul class="mt-5 space-y-3 text-base">
                         @foreach ($footerServices as $service)
                             <li><a href="{{ route('services.show', $service->slug) }}" data-track="service" class="hover:text-brand">{{ $service->short_name ?: $service->name }}</a></li>
@@ -34,7 +34,7 @@
                     </ul>
                 </div>
                 <div class="col-span-2 sm:col-span-1">
-                    <h2 class="text-[13px] font-bold tracking-[0.18em] text-brand uppercase">{{ $site->content('global', 'footer.contact_heading', 'Kontak') }}</h2>
+                    <p class="text-[13px] font-bold tracking-[0.18em] text-brand uppercase">{{ $site->content('global', 'footer.contact_heading', 'Kontak') }}</p>
                     <ul class="mt-5 space-y-3 text-base">
                         <li><a href="tel:+{{ $whatsappNumber }}" class="hover:text-brand">{{ $site->setting('contact.phone') }}</a></li>
                         <li><a href="mailto:{{ $site->setting('contact.email') }}" class="hover:text-brand">{{ $site->setting('contact.email') }}</a></li>

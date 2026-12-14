@@ -17,7 +17,7 @@
     $termItems = $terms['items'] ?? [];
 @endphp
 
-<x-layout page-slug="about" :image="$hero['image'] ?? null" :image-alt="$hero['image_alt'] ?? null" :breadcrumbs="[$site->content('global', 'nav.about_label', 'Tentang Kami') => route('about')]">
+<x-layout page-slug="about" :image="$hero['image'] ?? null" :image-alt="$hero['image_alt'] ?? null" :breadcrumbs="[$site->content('global', 'nav.about_label', 'Tentang Kami') => route('about')]" :schema="[app(\App\Services\StructuredData::class)->aboutPage($site->metaTitle('about', 'Tentang Kami'), $site->metaDescription('about'))]">
     <x-site.page-hero
         :image="$hero['image'] ?? ''"
         :image-alt="$hero['image_alt'] ?? ''"
@@ -51,7 +51,7 @@
 
         <div class="mt-14 grid gap-6 lg:grid-cols-[1fr_400px]">
             <div class="group relative min-h-[320px] overflow-hidden rounded-[28px] sm:min-h-[480px]" data-reveal>
-                <img src="{{ $site->image($profile['image'] ?? null) }}" alt="{{ $profile['image_alt'] ?? '' }}" width="1200" height="800" class="absolute inset-0 size-full object-cover transition-transform duration-[1.2s] group-hover:scale-105" loading="lazy">
+                <x-site.image :path="$profile['image'] ?? null" alt="{{ $profile['image_alt'] ?? '' }}" width="1200" height="800" class="absolute inset-0 size-full object-cover transition-transform duration-[1.2s] group-hover:scale-105" loading="lazy" sizes="(min-width: 1024px) 65vw, 100vw" />
                 <p class="absolute bottom-6 left-6 flex items-center gap-2.5 rounded-full bg-white px-4 py-2.5 text-[15px] font-medium"><span class="size-2.5 rounded-full bg-brand"></span>{{ $profile['image_caption'] ?? '' }}</p>
             </div>
             <dl class="grid grid-cols-2 gap-4 sm:gap-4">

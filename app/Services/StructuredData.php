@@ -31,12 +31,19 @@ class StructuredData
     /**
      * The business itself, with every active coverage area and its real-world position.
      *
+     * The first hub is the main office; any further hubs are listed as branch departments,
+     * each with its own address so local search can match them to their Maps listing.
+     *
      * @return array<string, mixed>
      */
     public function business(?string $image = null): array
     {
         $locations = $this->coverageLocations();
-        $firstHub = $locations->firstWhere('is_hub', true);
+        $hubs = $locations->where('is_hub', true)->values();
+        $mainHub = $hubs->first();
+        $legalName = (string) $this->site->setting('site.legal_name', 'Pratama Jaya Tenda');
+        $priceRange = $this->priceRange();
+        $openingHours = $this->openingHours();
 
         $sameAs = collect($this->site->setting('social.links', []))
             ->pluck('url')
@@ -47,27 +54,43 @@ class StructuredData
         $node = [
             '@type' => 'LocalBusiness',
             '@id' => $this->businessId(),
-            'name' => (string) $this->site->setting('site.legal_name', 'Pratama Jaya Tenda'),
+            'name' => $legalName,
             'alternateName' => $this->site->setting('site.name'),
             'description' => $this->site->setting('site.meta_description'),
             'url' => url('/'),
+            'logo' => url('/icon-512.png'),
             'image' => $image,
             'telephone' => $this->site->setting('contact.phone'),
             'email' => $this->site->setting('contact.email'),
-            'priceRange' => $this->priceRange(),
-            'address' => array_filter([
-                '@type' => 'PostalAddress',
-                'streetAddress' => $this->site->setting('contact.address'),
-                'addressLocality' => $firstHub?->name,
-                'addressCountry' => 'ID',
-            ]),
-            'geo' => $firstHub ? $this->geo($firstHub) : null,
+            'priceRange' => $priceRange,
+            'address' => $this->address($mainHub, (string) $this->site->setting('contact.address', '')),
+            'geo' => $mainHub ? $this->geo($mainHub) : null,
+            'hasMap' => $mainHub?->maps_url,
+            'openingHoursSpecification' => $openingHours,
             'areaServed' => $locations
                 ->map(fn (CoverageLocation $location): array => [
                     '@type' => 'City',
                     'name' => $location->name,
                     'geo' => $this->geo($location),
                 ])
+                ->values()
+                ->all(),
+            'department' => $hubs
+                ->skip(1)
+                ->map(fn (CoverageLocation $hub): array => $this->clean([
+                    '@type' => 'LocalBusiness',
+                    '@id' => url('/').'#branch-'.$hub->zone,
+                    'name' => $legalName.' '.$hub->name,
+                    'url' => url('/'),
+                    'image' => $image,
+                    'telephone' => $this->site->setting('contact.phone'),
+                    'priceRange' => $priceRange,
+                    'address' => $this->address($hub),
+                    'geo' => $this->geo($hub),
+                    'hasMap' => $hub->maps_url,
+                    'openingHoursSpecification' => $openingHours,
+                    'parentOrganization' => ['@id' => $this->businessId()],
+                ]))
                 ->values()
                 ->all(),
             'sameAs' => $sameAs,
@@ -115,6 +138,46 @@ class StructuredData
                 ->values()
                 ->all(),
         ];
+    }
+
+    /**
+     * Every listed service, so search engines see the full catalogue on one page.
+     *
+     * @param  iterable<int, Service>  $services
+     * @return array<string, mixed>
+     */
+    public function serviceList(iterable $services, string $name): array
+    {
+        return [
+            '@type' => 'ItemList',
+            'name' => $name,
+            'itemListElement' => collect($services)
+                ->values()
+                ->map(static fn (Service $service, int $index): array => [
+                    '@type' => 'ListItem',
+                    'position' => $index + 1,
+                    'name' => $service->name,
+                    'url' => route('services.show', $service->slug),
+                ])
+                ->all(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function aboutPage(string $name, ?string $description = null): array
+    {
+        return $this->clean([
+            '@type' => 'AboutPage',
+            '@id' => route('about').'#webpage',
+            'url' => route('about'),
+            'name' => $name,
+            'description' => $description,
+            'inLanguage' => 'id-ID',
+            'about' => ['@id' => $this->businessId()],
+            'isPartOf' => ['@id' => $this->websiteId()],
+        ]);
     }
 
     /**
@@ -187,13 +250,53 @@ class StructuredData
      */
     private function geo(CoverageLocation $location): array
     {
-        $coordinates = JavaMapProjection::toCoordinates((float) $location->pin_x, (float) $location->pin_y);
+        $coordinates = $location->latitude !== null && $location->longitude !== null
+            ? ['latitude' => $location->latitude, 'longitude' => $location->longitude]
+            : JavaMapProjection::toCoordinates((float) $location->pin_x, (float) $location->pin_y);
 
         return [
             '@type' => 'GeoCoordinates',
             'latitude' => round($coordinates['latitude'], 4),
             'longitude' => round($coordinates['longitude'], 4),
         ];
+    }
+
+    /**
+     * Postal address of a hub, falling back to the free-text contact address when none is filled in.
+     *
+     * @return array<string, string>
+     */
+    private function address(?CoverageLocation $hub, string $fallbackStreet = ''): array
+    {
+        return array_filter([
+            '@type' => 'PostalAddress',
+            'streetAddress' => $hub?->street_address ?: $fallbackStreet,
+            'addressLocality' => $hub?->name,
+            'addressRegion' => $hub?->region,
+            'postalCode' => $hub?->postal_code,
+            'addressCountry' => 'ID',
+        ], static fn (?string $value): bool => $value !== null && $value !== '');
+    }
+
+    /**
+     * @return array<int, array{'@type': string, dayOfWeek: array<int, string>, opens: string, closes: string}>|null
+     */
+    private function openingHours(): ?array
+    {
+        $days = array_values(array_filter((array) $this->site->setting('contact.opening_days', []), 'is_string'));
+        $opens = $this->site->setting('contact.opens_at');
+        $closes = $this->site->setting('contact.closes_at');
+
+        if ($days === [] || ! is_string($opens) || ! is_string($closes) || $opens === '' || $closes === '') {
+            return null;
+        }
+
+        return [[
+            '@type' => 'OpeningHoursSpecification',
+            'dayOfWeek' => $days,
+            'opens' => substr($opens, 0, 5),
+            'closes' => substr($closes, 0, 5),
+        ]];
     }
 
     private function priceRange(): ?string

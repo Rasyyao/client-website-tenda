@@ -15,6 +15,12 @@ use Illuminate\Database\Eloquent\Model;
     'pin_x',
     'pin_y',
     'label_position',
+    'street_address',
+    'postal_code',
+    'region',
+    'latitude',
+    'longitude',
+    'maps_url',
     'is_active',
     'sort_order',
 ])]
@@ -34,6 +40,8 @@ class CoverageLocation extends Model
             'is_hub' => 'boolean',
             'pin_x' => 'float',
             'pin_y' => 'float',
+            'latitude' => 'float',
+            'longitude' => 'float',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];

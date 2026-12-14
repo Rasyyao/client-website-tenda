@@ -20,13 +20,16 @@
     $resolvedDescription = $description
         ?? ($pageSlug !== null ? $site->metaDescription($pageSlug) : null)
         ?? (string) $site->setting('site.meta_description', (string) $site->setting('site.tagline', ''));
-    $resolvedDescription = \Illuminate\Support\Str::limit(trim((string) preg_replace('/\s+/', ' ', $resolvedDescription)), 300, '…');
+    $resolvedDescription = \Illuminate\Support\Str::limit(trim((string) preg_replace('/\s+/', ' ', $resolvedDescription)), 160, '…', preserveWords: true);
 
     $absoluteUrl = static fn (?string $path): ?string => $path === null || $path === '' ? null : url($path);
     $canonicalUrl = url()->current();
-    $shareImage = $absoluteUrl($site->image($image))
-        ?? $absoluteUrl($site->image($site->setting('site.og_image')))
-        ?? $absoluteUrl($site->image($site->content('home', 'hero.background_image')));
+    $shareImagePath = collect([$image, $site->setting('site.og_image'), $site->content('home', 'hero.background_image')])
+        ->first(static fn (mixed $path): bool => is_string($path) && trim($path) !== '');
+    $shareImage = $absoluteUrl($site->image($shareImagePath));
+    $shareImageSize = $shareImagePath !== null && ! str_contains($shareImagePath, '://') && \Illuminate\Support\Facades\Storage::disk('public')->exists($shareImagePath)
+        ? @getimagesize(\Illuminate\Support\Facades\Storage::disk('public')->path($shareImagePath))
+        : false;
 
     $structuredData = app(\App\Services\StructuredData::class);
     $schemaNodes = [$structuredData->business($shareImage)];
@@ -58,6 +61,10 @@
         <meta property="og:url" content="{{ $canonicalUrl }}">
         @if ($shareImage)
             <meta property="og:image" content="{{ $shareImage }}">
+            @if ($shareImageSize)
+                <meta property="og:image:width" content="{{ $shareImageSize[0] }}">
+                <meta property="og:image:height" content="{{ $shareImageSize[1] }}">
+            @endif
             <meta property="og:image:alt" content="{{ $imageAlt ?: $fullTitle }}">
         @endif
         <meta name="twitter:card" content="{{ $shareImage ? 'summary_large_image' : 'summary' }}">
@@ -76,7 +83,10 @@
 
         <script type="application/ld+json">{!! $structuredData->toJson($schemaNodes) !!}</script>
 
-        <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23ff5a1f'/%3E%3Cpath d='M18 9 28 26H8z' fill='white'/%3E%3C/svg%3E">
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+        <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+        <link rel="manifest" href="{{ asset('site.webmanifest') }}">
         @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/analytics.js'])
     </head>
     <body class="min-h-screen overflow-x-clip">

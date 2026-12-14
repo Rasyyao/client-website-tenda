@@ -5,10 +5,12 @@ namespace App\Filament\Pages;
 use App\Models\Setting;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\TimePicker;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -148,7 +150,29 @@ class ManageSiteSettings extends Page
                                             ->label('Jam Operasional')
                                             ->maxLength(120)
                                             ->placeholder('Sen—Sab · 08.00—20.00')
-                                            ->helperText('Jam kerja layanan konsultasi dan pemesanan.'),
+                                            ->helperText('Teks jam kerja yang tampil di website.'),
+                                        CheckboxList::make('contact.opening_days')
+                                            ->label('Hari Buka (untuk Google)')
+                                            ->options([
+                                                'Monday' => 'Senin',
+                                                'Tuesday' => 'Selasa',
+                                                'Wednesday' => 'Rabu',
+                                                'Thursday' => 'Kamis',
+                                                'Friday' => 'Jumat',
+                                                'Saturday' => 'Sabtu',
+                                                'Sunday' => 'Minggu',
+                                            ])
+                                            ->columns(4)
+                                            ->columnSpanFull()
+                                            ->helperText('Dibaca Google sebagai jam buka resmi bisnis. Samakan dengan Google Business Profile.'),
+                                        TimePicker::make('contact.opens_at')
+                                            ->label('Jam Buka')
+                                            ->seconds(false)
+                                            ->placeholder('08:00'),
+                                        TimePicker::make('contact.closes_at')
+                                            ->label('Jam Tutup')
+                                            ->seconds(false)
+                                            ->placeholder('20:00'),
                                         TextInput::make('contact.address')
                                             ->label('Alamat / Pusat Operasional')
                                             ->maxLength(255)

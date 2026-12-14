@@ -8,6 +8,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class CoverageLocationForm
@@ -49,11 +50,54 @@ class CoverageLocationForm
                         Toggle::make('is_hub')
                             ->label('Titik Pusat (Hub Utama)')
                             ->default(false)
+                            ->live()
                             ->helperText('Aktifkan jika lokasi ini merupakan gudang/pusat operasional utama (tampil dengan pin oranye berdenyut).'),
                         Toggle::make('is_active')
                             ->label('Tampilkan di Peta')
                             ->default(true)
                             ->helperText('Nonaktifkan untuk menyembunyikan titik ini dari peta Jangkauan Layanan.'),
+                    ]),
+                Section::make('Alamat kantor / gudang')
+                    ->description('Khusus titik pusat. Dipakai Google untuk menampilkan bisnis di pencarian lokal & Maps — samakan persis dengan alamat di Google Business Profile.')
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->visible(fn (Get $get): bool => (bool) $get('is_hub'))
+                    ->schema([
+                        TextInput::make('street_address')
+                            ->label('Alamat Jalan')
+                            ->maxLength(255)
+                            ->placeholder('Jl. Raya Serang No. 12, Cikupa')
+                            ->columnSpanFull()
+                            ->helperText('Nama jalan, nomor, dan kecamatan.'),
+                        TextInput::make('region')
+                            ->label('Provinsi')
+                            ->maxLength(100)
+                            ->placeholder('Banten'),
+                        TextInput::make('postal_code')
+                            ->label('Kode Pos')
+                            ->maxLength(10)
+                            ->placeholder('15710'),
+                        TextInput::make('latitude')
+                            ->label('Latitude')
+                            ->numeric()
+                            ->minValue(-90)
+                            ->maxValue(90)
+                            ->placeholder('-6.2275')
+                            ->helperText('Klik kanan titik lokasi di Google Maps, lalu salin angka pertama.'),
+                        TextInput::make('longitude')
+                            ->label('Longitude')
+                            ->numeric()
+                            ->minValue(-180)
+                            ->maxValue(180)
+                            ->placeholder('106.5161')
+                            ->helperText('Angka kedua dari koordinat Google Maps.'),
+                        TextInput::make('maps_url')
+                            ->label('Tautan Google Maps')
+                            ->url()
+                            ->maxLength(500)
+                            ->placeholder('https://maps.app.goo.gl/...')
+                            ->columnSpanFull()
+                            ->helperText('Tautan "Bagikan" dari profil bisnis di Google Maps.'),
                     ]),
                 Section::make('Posisi di peta')
                     ->description('Klik peta untuk menaruh pin, atau tempel koordinat dari Google Maps. Angka X/Y di bawah terisi otomatis.')

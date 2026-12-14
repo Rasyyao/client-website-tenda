@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\CoverageLocation;
 use App\Models\Service;
 use App\Models\Setting;
+use App\Services\SiteContent;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -112,6 +116,135 @@ class SeoTest extends TestCase
             ->assertOk()
             ->assertSee('Disallow: /admin')
             ->assertSee('Sitemap: '.route('sitemap'));
+    }
+
+    public function test_duplicate_url_spellings_redirect_permanently_to_the_clean_url(): void
+    {
+        $redirects = [
+            '/layanan/' => '/layanan',
+            '/tentang-kami/?ref=ig' => '/tentang-kami?ref=ig',
+            '/index.php/layanan' => '/layanan',
+            '/index.php' => '/',
+        ];
+
+        foreach ($redirects as $from => $to) {
+            $response = $this->app->make(Kernel::class)->handle(Request::create('http://localhost'.$from));
+
+            $this->assertSame(301, $response->getStatusCode(), $from);
+            $this->assertSame('http://localhost'.$to, $response->headers->get('Location'), $from);
+        }
+
+        $this->get(route('services'))->assertOk();
+    }
+
+    public function test_canonical_drops_query_strings(): void
+    {
+        $this->get(route('services', ['utm_source' => 'wa']))
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="'.route('services').'">', false);
+    }
+
+    public function test_meta_descriptions_fit_in_search_snippets(): void
+    {
+        $service = Service::query()->active()->firstOrFail();
+        $service->update(['meta_description' => null, 'description' => str_repeat('Sewa tenda roder untuk konser dan festival. ', 12)]);
+
+        foreach ([route('home'), route('services'), route('about'), route('services.show', $service->slug)] as $url) {
+            preg_match('/<meta name="description" content="(.*?)">/', (string) $this->get($url)->getContent(), $matches);
+
+            $this->assertLessThanOrEqual(161, mb_strlen(html_entity_decode($matches[1])), $url);
+        }
+    }
+
+    public function test_pages_link_crawlable_favicons_instead_of_a_data_uri(): void
+    {
+        $this->get(route('home'))
+            ->assertSee('<link rel="icon" href="'.asset('favicon.ico').'"', false)
+            ->assertSee('<link rel="apple-touch-icon" href="'.asset('apple-touch-icon.png').'">', false)
+            ->assertDontSee('rel="icon" href="data:', false);
+
+        foreach (['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'icon-512.png', 'site.webmanifest'] as $file) {
+            $this->assertFileExists(public_path($file));
+            $this->assertGreaterThan(0, filesize(public_path($file)), $file);
+        }
+    }
+
+    public function test_services_page_links_every_active_service_with_its_price(): void
+    {
+        $response = $this->get(route('services'))->assertOk();
+
+        foreach (Service::query()->active()->get() as $service) {
+            $response->assertSee('href="'.route('services.show', $service->slug).'"', false);
+        }
+
+        $graph = collect($this->jsonLd($response)['@graph']);
+        $list = $graph->firstWhere('@type', 'ItemList');
+        $this->assertCount(Service::query()->active()->count(), $list['itemListElement']);
+    }
+
+    public function test_footer_links_every_active_service(): void
+    {
+        $response = $this->get(route('about'))->assertOk();
+
+        foreach (Service::query()->active()->get() as $service) {
+            $response->assertSee('href="'.route('services.show', $service->slug).'"', false);
+        }
+    }
+
+    public function test_business_schema_uses_hub_addresses_opening_hours_and_branches(): void
+    {
+        $hubs = CoverageLocation::query()->active()->where('is_hub', true)->orderBy('sort_order')->get();
+        $this->assertGreaterThanOrEqual(2, $hubs->count());
+
+        $hubs[0]->update([
+            'street_address' => 'Jl. Raya Serang No. 12',
+            'postal_code' => '15710',
+            'region' => 'Banten',
+            'latitude' => -6.2275,
+            'longitude' => 106.5161,
+            'maps_url' => 'https://maps.app.goo.gl/main',
+        ]);
+        $hubs[1]->update(['street_address' => 'Jl. Gerilya No. 5', 'region' => 'Jawa Tengah']);
+
+        $business = collect($this->jsonLd($this->get(route('home')))['@graph'])->firstWhere('@type', 'LocalBusiness');
+
+        $this->assertSame('Jl. Raya Serang No. 12', $business['address']['streetAddress']);
+        $this->assertSame('15710', $business['address']['postalCode']);
+        $this->assertSame('Banten', $business['address']['addressRegion']);
+        $this->assertEqualsWithDelta(-6.2275, $business['geo']['latitude'], 0.0001);
+        $this->assertSame('https://maps.app.goo.gl/main', $business['hasMap']);
+        $this->assertSame(url('/icon-512.png'), $business['logo']);
+        $this->assertSame('08:00', $business['openingHoursSpecification'][0]['opens']);
+        $this->assertContains('Saturday', $business['openingHoursSpecification'][0]['dayOfWeek']);
+
+        $branch = $business['department'][0];
+        $this->assertSame('Jl. Gerilya No. 5', $branch['address']['streetAddress']);
+        $this->assertSame($hubs[1]->name, $branch['address']['addressLocality']);
+    }
+
+    public function test_about_page_has_about_page_schema(): void
+    {
+        $types = collect($this->jsonLd($this->get(route('about')))['@graph'])->pluck('@type');
+
+        $this->assertContains('AboutPage', $types);
+    }
+
+    public function test_sitemap_lists_service_images(): void
+    {
+        $service = Service::query()->active()->whereNotNull('image')->firstOrFail();
+
+        $this->get(route('sitemap'))
+            ->assertOk()
+            ->assertSee('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"', false)
+            ->assertSee('<image:loc>'.url((string) app(SiteContent::class)->image($service->image)).'</image:loc>', false);
+    }
+
+    public function test_missing_pages_return_a_noindex_404_with_links_back(): void
+    {
+        $this->get('/layanan/tidak-ada')
+            ->assertNotFound()
+            ->assertSee('<meta name="robots" content="noindex, follow">', false)
+            ->assertSee('href="'.route('services').'"', false);
     }
 
     /**

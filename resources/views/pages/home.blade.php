@@ -39,13 +39,13 @@
     $pct = fn (float $x, float $y): string => 'left:'.round($x / 12.8, 3).'%;top:'.round($y / 5.6, 3).'%';
 @endphp
 
-<x-layout page-slug="home">
+<x-layout page-slug="home" :schema="[app(\App\Services\StructuredData::class)->serviceList($services, $site->content('global', 'nav.services_label', 'Layanan & Harga'))]">
     <x-site.nav />
 
     {{-- ============================== HERO ============================== --}}
     <section class="p-3 sm:p-5">
         <div class="relative isolate overflow-hidden rounded-[28px] bg-ink px-4 pt-5 pb-6 text-white sm:rounded-[32px] sm:px-7 sm:pt-9 lg:min-h-[860px] lg:px-10">
-            <img src="{{ $site->image($hero['background_image'] ?? null) }}" alt="{{ $hero['background_image_alt'] ?? '' }}" width="1600" height="900" class="absolute inset-0 -z-20 size-full scale-105 object-cover" data-parallax="0.15" fetchpriority="high">
+            <x-site.image :path="$hero['background_image'] ?? null" alt="{{ $hero['background_image_alt'] ?? '' }}" width="1600" height="900" class="absolute inset-0 -z-20 size-full scale-105 object-cover" data-parallax="0.15" fetchpriority="high" sizes="100vw" />
             <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[#120d0b]/95 via-[#120d0b]/70 to-[#120d0b]/55"></div>
             <div class="absolute inset-0 -z-10 bg-gradient-to-t from-[#0c0a09]/90 via-transparent to-[#0c0a09]/30"></div>
 
@@ -53,15 +53,15 @@
 
             <div class="mt-14 grid gap-12 sm:mt-24 lg:mt-[108px] lg:grid-cols-[1fr_400px] lg:items-end">
                 <div>
-                    <p class="hidden items-center gap-2.5 rounded-full border border-white/25 bg-white/5 px-4 py-2 text-[15px] backdrop-blur sm:inline-flex" data-reveal>
+                    <p class="hidden items-center gap-2.5 rounded-full border border-white/25 bg-white/5 px-4 py-2 text-[15px] backdrop-blur sm:inline-flex" data-reveal="hero">
                         <span class="size-2 rounded-full bg-brand"></span>
                         {{ $hero['badge'] ?? '' }}
                     </p>
-                    <h1 class="mt-6 text-[46px] leading-[0.95] font-medium tracking-[-0.035em] sm:text-7xl lg:text-[104px] lg:leading-[0.92]" data-reveal style="--reveal-delay:100ms">
+                    <h1 class="mt-6 text-[46px] leading-[0.95] font-medium tracking-[-0.035em] sm:text-7xl lg:text-[104px] lg:leading-[0.92]" data-reveal="hero" style="--reveal-delay:100ms">
                         {{ $site->rich($hero['title'] ?? '') }}
                     </h1>
 
-                    <div class="mt-16 hidden w-[268px] rounded-3xl bg-white p-6 text-ink lg:block" data-reveal style="--reveal-delay:250ms">
+                    <div class="mt-16 hidden w-[268px] rounded-3xl bg-white p-6 text-ink lg:block" data-reveal="hero" style="--reveal-delay:250ms">
                         <div class="flex -space-x-2.5" aria-hidden="true">
                             <span class="size-7 rounded-full bg-brand ring-2 ring-white"></span>
                             <span class="size-7 rounded-full bg-ink ring-2 ring-white"></span>
@@ -74,7 +74,7 @@
                     </div>
                 </div>
 
-                <div class="lg:pb-2" data-reveal style="--reveal-delay:200ms">
+                <div class="lg:pb-2" data-reveal="hero" style="--reveal-delay:200ms">
                     <p class="max-w-[380px] text-[17px] leading-relaxed text-white/85">{{ $hero['subtitle'] ?? '' }}</p>
                     <div class="mt-6 flex flex-col gap-3 sm:flex-row">
                         <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="group inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-4 font-bold text-ink transition-colors hover:bg-brand hover:text-white">
@@ -84,7 +84,7 @@
                     </div>
                     <div class="mt-8 flex items-center gap-6">
                         <button type="button" class="group relative h-[140px] w-[196px] shrink-0 overflow-hidden rounded-2xl border border-white/20 text-left" aria-label="{{ $hero['showreel_aria_label'] ?? '' }}">
-                            <img src="{{ $site->image($hero['showreel_image'] ?? null) }}" alt="{{ $hero['showreel_image_alt'] ?? '' }}" width="392" height="280" class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-110">
+                            <x-site.image :path="$hero['showreel_image'] ?? null" alt="{{ $hero['showreel_image_alt'] ?? '' }}" width="392" height="280" class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-110" sizes="196px" />
                             <span class="absolute inset-0 bg-black/35"></span>
                             <span class="absolute top-3 left-3 text-[13px] font-bold">{{ $hero['showreel_label'] ?? '' }}</span>
                             <span class="absolute top-1/2 left-1/2 grid size-12 -translate-1/2 place-items-center rounded-full bg-white/90 text-ink transition-transform group-hover:scale-110">
@@ -173,7 +173,7 @@
                             @php [$width, $height, $offset] = $projectLayouts[$index % 3]; @endphp
                             <article class="group relative shrink-0 {{ $width }} {{ $offset }}" data-hscroll-item>
                                 <div class="relative overflow-hidden rounded-[24px] shadow-[0_24px_40px_-20px_rgba(17,18,20,0.35)] {{ $height }}">
-                                    <img src="{{ $site->image($project->image) }}" alt="{{ $project->image_alt ?: ($project->title.' — '.$project->meta) }}" width="880" height="640" class="size-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy">
+                                    <x-site.image :path="$project->image" alt="{{ $project->image_alt ?: ($project->title.' — '.$project->meta) }}" width="880" height="640" class="size-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" sizes="(min-width: 640px) 480px, 320px" />
                                     <span class="absolute top-4 left-4 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold">{{ $project->year }}</span>
                                 </div>
                                 <h3 class="mt-6 text-[22px] font-medium tracking-tight">{{ $project->title }}</h3>
@@ -248,7 +248,7 @@
                         <div id="panel-{{ $service->slug }}" role="tabpanel" aria-labelledby="tab-{{ $service->slug }}" data-tab-panel
                             @class(['absolute inset-0 flex flex-col justify-end p-6 text-white transition-opacity duration-500 sm:p-9', 'opacity-0 pointer-events-none' => ! $loop->first])
                             @if (! $loop->first) aria-hidden="true" @endif>
-                            <img src="{{ $site->image($service->image) }}" alt="{{ $service->image_alt ?: $service->name }}" width="1080" height="720" class="absolute inset-0 -z-0 size-full object-cover" loading="lazy">
+                            <x-site.image :path="$service->image" alt="{{ $service->image_alt ?: $service->name }}" width="1080" height="720" class="absolute inset-0 -z-0 size-full object-cover" loading="lazy" sizes="(min-width: 1024px) 60vw, 100vw" />
                             <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/5"></div>
                             <p class="absolute top-7 right-7 rounded-full bg-white px-4 py-2.5 text-[13px] text-muted sm:right-[52px]">{{ $servicesSection['starting_prefix'] ?? 'Mulai' }} <span class="font-bold text-ink">{{ $service->show_price }}</span></p>
                             <div class="relative">
